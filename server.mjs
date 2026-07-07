@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { serveStaticFile } from './server/staticFiles.mjs'
 import { openDatabase } from './server/database.mjs'
+import { accessKeyFromRequest, headerValue, readJson, requestIp, sendJson } from './server/httpUtils.mjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const distDir = resolve(root, 'dist')
@@ -11,7 +12,6 @@ const dataDir = resolve(root, 'data')
 const dbPath = process.env.WNM_DB_PATH ? resolve(process.env.WNM_DB_PATH) : resolve(dataDir, 'we-never-meet.sqlite')
 const host = process.env.HOST ?? '0.0.0.0'
 const port = Number(process.env.PORT ?? 5173)
-const maxJsonBytes = 512 * 1024
 const sseKeepAliveMs = 25_000
 const webSocketKeepAliveMs = 25_000
 const streamTokenTtlMs = 60_000
@@ -25,59 +25,6 @@ const ownerLoginMaxFailures = 8
 const palette = ['#a9c7e8', '#e94b4b', '#e8b6d9', '#8fd39a', '#f3df8e', '#d8b4fe', '#80cbc4']
 
 const db = openDatabase({ dataDir, dbPath })
-
-function readJson(request) {
-  return new Promise((resolve, reject) => {
-    let raw = ''
-    request.setEncoding('utf8')
-    request.on('data', (chunk) => {
-      raw += chunk
-      if (raw.length > maxJsonBytes) {
-        reject(new Error('request body too large'))
-        request.destroy()
-      }
-    })
-    request.on('end', () => {
-      try {
-        resolve(raw ? JSON.parse(raw) : {})
-      } catch {
-        reject(new Error('invalid json'))
-      }
-    })
-    request.on('error', reject)
-  })
-}
-
-function sendJson(response, status, body) {
-  const payload = JSON.stringify(body)
-  response.writeHead(status, {
-    'Cache-Control': 'no-cache',
-    'Content-Length': String(Buffer.byteLength(payload)),
-    'Content-Type': 'application/json; charset=utf-8',
-    'X-Content-Type-Options': 'nosniff',
-    'X-Served-By': 'we-never-meet-api',
-  })
-  response.end(payload)
-}
-
-function accessKeyFromRequest(request, url, body = {}) {
-  const headerAccessKey = request.headers['x-wnm-access-key']
-  return (
-    (Array.isArray(headerAccessKey) ? headerAccessKey[0] : headerAccessKey) ??
-    url.searchParams.get('accessKey') ??
-    (typeof body.accessKey === 'string' ? body.accessKey : '')
-  )
-}
-
-function headerValue(request, name) {
-  const value = request.headers[name]
-  return Array.isArray(value) ? value[0] : value
-}
-
-function requestIp(request) {
-  const forwarded = headerValue(request, 'x-forwarded-for')
-  return forwarded?.split(',')[0]?.trim() || request.socket.remoteAddress || 'unknown'
-}
 
 function ownerLoginAttemptKey(request, shareId, nicknameKey) {
   return `${requestIp(request)}:${shareId}:${nicknameKey}`
