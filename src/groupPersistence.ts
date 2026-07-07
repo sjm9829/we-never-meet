@@ -7,6 +7,10 @@ type StreamPayload = {
 
 const streamStaleMs = 60_000
 
+async function assertOkResponse(response: Response) {
+  if (!response.ok) throw new Error(await response.text())
+}
+
 export function isRemotePersistenceEnabled() {
   return true
 }
@@ -25,7 +29,7 @@ export async function loadRemoteGroup(shareId: string, accessKey: string): Promi
     },
   })
   if (response.status === 404) return null
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 
   const data = (await response.json()) as { state?: GroupState }
   return data.state ?? null
@@ -45,7 +49,7 @@ export async function saveRemoteGroup(
     },
     body: JSON.stringify({ accessKey, actorParticipantId, actorPassword, state: group }),
   })
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 
   const data = (await response.json()) as { state?: GroupState }
   return data.state ?? group
@@ -59,7 +63,7 @@ export async function rotateRemoteOwnerLink(group: GroupState, accessKey: string
       'X-WNM-Access-Key': accessKey,
     },
   })
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 
   const data = (await response.json()) as { state?: GroupState }
   if (!data.state) throw new Error('invalid owner link response')
@@ -79,7 +83,7 @@ export async function loginRemoteOwner(
     },
     body: JSON.stringify({ groupCode, nickname, password }),
   })
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 
   const data = (await response.json()) as { state?: GroupState; participantId?: string }
   if (!data.state || !data.participantId) throw new Error('invalid owner login response')
@@ -101,7 +105,7 @@ export async function enterRemoteParticipant(
     },
     body: JSON.stringify({ nickname, password }),
   })
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 
   const data = (await response.json()) as { state?: GroupState; participantId?: string }
   if (!data.state || !data.participantId) throw new Error('invalid participant response')
@@ -123,7 +127,7 @@ export async function resetRemoteParticipantPassword(
     },
     body: JSON.stringify({ participantId, password }),
   })
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 }
 
 export async function transferRemoteOwner(
@@ -140,7 +144,7 @@ export async function transferRemoteOwner(
     },
     body: JSON.stringify({ targetParticipantId }),
   })
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 
   const data = (await response.json()) as { state?: GroupState }
   if (!data.state) throw new Error('invalid owner transfer response')
@@ -162,7 +166,7 @@ export async function leaveRemoteGroup(
     },
     body: JSON.stringify({ participantId, password }),
   })
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 
   const data = (await response.json()) as { state?: GroupState }
   if (!data.state) throw new Error('invalid participant leave response')
@@ -181,7 +185,7 @@ export async function loadRemoteMemberNotes(
       'X-WNM-Participant-Id': participantId,
     },
   })
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 
   const data = (await response.json()) as { notes?: MemberNote[] }
   return data.notes ?? []
@@ -203,7 +207,7 @@ export async function saveRemoteMemberNote(
     },
     body: JSON.stringify({ authorParticipantId, subjectParticipantId, note }),
   })
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 
   const data = (await response.json()) as { notes?: MemberNote[] }
   return data.notes ?? []
@@ -232,7 +236,7 @@ async function createRemoteStreamToken(shareId: string, accessKey: string, parti
       'X-WNM-Participant-Id': participantId,
     },
   })
-  if (!response.ok) throw new Error(await response.text())
+  await assertOkResponse(response)
 
   const data = (await response.json()) as { token?: string }
   if (!data.token) throw new Error('invalid stream token response')

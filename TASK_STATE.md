@@ -103,6 +103,6 @@ Updated: 2026-07-08
 
 1. Keep using newly generated links for real rooms.
 2. Monitor `we-never-meet.service` logs if sync errors appear.
-3. For the next refactor slice, add direct tests for `createApiHandler` and `createSocketUpgradeHandler`.
-4. Consider `App.tsx` slice extraction only after handler test coverage is in place.
-5. Treat relational DB migration as a separate approval-gated migration project.
+3. No required refactor remains; handler tests, the first safe `App.tsx` extraction, and `groupPersistence.ts` fetch error helper cleanup are complete.
+4. Treat relational DB migration as a separate approval-gated migration project.
+5. Start Phase 4 product work only after prioritizing read-only sharing and public-safe settlement requirements.
