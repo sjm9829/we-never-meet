@@ -11,12 +11,11 @@ import {
   UsersRound,
   X,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { participantPasswordErrorLabel } from '../groupPersistence'
 import type { GroupState, Participant } from '../groupTypes'
 import { Metric } from './viewShared'
-import { groupCodeLabel, isActiveParticipant, normalizeNickname, useMobileLayout } from './viewUtils'
+import { groupCodeLabel, isActiveParticipant, useMobileLayout } from './viewUtils'
+import { useManageDrafts } from './useManageDrafts'
 
 type ManageViewProps = {
   copied: string | null
@@ -60,123 +59,36 @@ function ManageView({
   const mobileSectionOpen = useMobileLayout() ? undefined : true
   const treasurerModeLabel = treasurerParticipant ? '분리' : '통합'
   const treasurerModeCaption = treasurerParticipant ? `${treasurerParticipant.nickname} 담당` : '모임장이 총무도 함께 담당'
-  const [createDraft, setCreateDraft] = useState({ nickname: '', password: '' })
-  const [createStatus, setCreateStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  const [createError, setCreateError] = useState<string | null>(null)
-  const [passwordDrafts, setPasswordDrafts] = useState<Record<string, string>>({})
-  const [resetStatus, setResetStatus] = useState<Record<string, 'saved' | 'saving' | 'error' | undefined>>({})
-  const ownerTransferCandidates = useMemo(
-    () => activeParticipants.filter((member) => member.id !== selfParticipantId),
-    [activeParticipants, selfParticipantId],
-  )
-  const treasurerCandidates = ownerTransferCandidates
-  const [ownerTransferDraft, setOwnerTransferDraft] = useState({
-    participantId: ownerTransferCandidates[0]?.id ?? '',
+  const {
+    changeCreateDraft,
+    changeOwnerTransferParticipant,
+    changePasswordDraft,
+    createDraft,
+    createError,
+    createStatus,
+    ownerTransferCandidates,
+    ownerTransferError,
+    ownerTransferParticipantId,
+    ownerTransferStatus,
+    passwordDrafts,
+    resetStatus,
+    selectedTreasurerCandidate,
+    selectedTreasurerIsCurrent,
+    setTreasurerDraftParticipantId,
+    submitCreateParticipant,
+    submitOwnerTransfer,
+    submitPasswordReset,
+    treasurerCandidates,
+    treasurerParticipantId,
+  } = useManageDrafts({
+    activeParticipants,
+    group,
+    onCreateParticipant,
+    onResetParticipantPassword,
+    onTransferOwner,
+    selfParticipantId,
+    treasurerParticipant,
   })
-  const [treasurerDraftParticipantId, setTreasurerDraftParticipantId] = useState(
-    treasurerParticipant?.id ?? treasurerCandidates[0]?.id ?? '',
-  )
-  const [ownerTransferStatus, setOwnerTransferStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  const [ownerTransferError, setOwnerTransferError] = useState<string | null>(null)
-  const ownerTransferParticipantId = ownerTransferCandidates.some((member) => member.id === ownerTransferDraft.participantId)
-    ? ownerTransferDraft.participantId
-    : ownerTransferCandidates[0]?.id ?? ''
-  const treasurerParticipantId = treasurerCandidates.some((member) => member.id === treasurerDraftParticipantId)
-    ? treasurerDraftParticipantId
-    : treasurerParticipant?.id && treasurerCandidates.some((member) => member.id === treasurerParticipant.id)
-      ? treasurerParticipant.id
-      : treasurerCandidates[0]?.id ?? ''
-  const selectedTreasurerCandidate = treasurerCandidates.find((member) => member.id === treasurerParticipantId)
-  const selectedTreasurerIsCurrent = Boolean(
-    selectedTreasurerCandidate && selectedTreasurerCandidate.id === treasurerParticipant?.id,
-  )
-
-  async function submitCreateParticipant(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const nickname = createDraft.nickname.trim()
-    const password = createDraft.password
-    const nicknameKey = normalizeNickname(nickname)
-    if (!nickname || password.trim().length < 4) {
-      setCreateStatus('error')
-      setCreateError('닉네임과 4자 이상 비밀번호를 입력해주세요.')
-      return
-    }
-    if (group.participants.some((member) => isActiveParticipant(member) && normalizeNickname(member.nickname) === nicknameKey)) {
-      setCreateStatus('error')
-      setCreateError('이미 사용 중인 닉네임입니다.')
-      return
-    }
-    if (group.blockedNicknameKeys.includes(nicknameKey)) {
-      setCreateStatus('error')
-      setCreateError('제외된 닉네임은 다시 추가할 수 없습니다.')
-      return
-    }
-
-    setCreateStatus('saving')
-    setCreateError(null)
-    try {
-      await onCreateParticipant(nickname, password)
-      setCreateDraft({ nickname: '', password: '' })
-      setCreateStatus('saved')
-    } catch (error) {
-      console.error(error)
-      setCreateStatus('error')
-      const message = error instanceof Error ? error.message : String(error)
-      if (message.includes('nickname already in use')) {
-        setCreateError('이미 사용 중인 닉네임입니다.')
-      } else {
-        setCreateError(participantPasswordErrorLabel(error))
-      }
-    }
-  }
-
-  async function submitPasswordReset(event: FormEvent<HTMLFormElement>, member: Participant) {
-    event.preventDefault()
-    const password = passwordDrafts[member.id]?.trim() ?? ''
-    if (password.length < 4) {
-      setResetStatus((status) => ({ ...status, [member.id]: 'error' }))
-      return
-    }
-
-    setResetStatus((status) => ({ ...status, [member.id]: 'saving' }))
-    try {
-      await onResetParticipantPassword(member, password)
-      setPasswordDrafts((drafts) => ({ ...drafts, [member.id]: '' }))
-      setResetStatus((status) => ({ ...status, [member.id]: 'saved' }))
-    } catch (error) {
-      console.error(error)
-      setResetStatus((status) => ({ ...status, [member.id]: 'error' }))
-    }
-  }
-
-  async function submitOwnerTransfer(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const targetParticipant = activeParticipants.find((member) => member.id === ownerTransferParticipantId)
-    if (!targetParticipant) {
-      setOwnerTransferStatus('error')
-      setOwnerTransferError('넘겨받을 멤버를 선택해주세요.')
-      return
-    }
-    const confirmed = window.confirm(
-      [
-        `${targetParticipant.nickname}님에게 모임장 권한을 넘길까요?`,
-        '현재 모임장 링크는 즉시 무효화되고, 이후에는 새 모임장이 자기 닉네임 비밀번호로 로그인합니다.',
-      ].join('\n'),
-    )
-    if (!confirmed) return
-
-    setOwnerTransferStatus('saving')
-    setOwnerTransferError(null)
-    try {
-      await onTransferOwner(targetParticipant)
-      setOwnerTransferDraft({ participantId: '' })
-      setOwnerTransferStatus('saved')
-    } catch (error) {
-      console.error(error)
-      setOwnerTransferStatus('error')
-      setOwnerTransferError(participantPasswordErrorLabel(error))
-    }
-  }
 
   return (
     <div className="screen-stack management-stack">
@@ -267,9 +179,7 @@ function ManageView({
                   aria-label="새 모임장"
                   value={ownerTransferParticipantId}
                   onChange={(event) => {
-                    setOwnerTransferDraft((draft) => ({ ...draft, participantId: event.currentTarget.value }))
-                    setOwnerTransferStatus('idle')
-                    setOwnerTransferError(null)
+	                    changeOwnerTransferParticipant(event.currentTarget.value)
                   }}
                 >
                   {ownerTransferCandidates.map((member) => (
@@ -366,14 +276,11 @@ function ManageView({
               <input
                 name="nickname"
                 maxLength={20}
-                placeholder="예: 멤버 A"
-                value={createDraft.nickname}
-                onChange={(event) => {
-                  const nickname = event.currentTarget.value
-                  setCreateDraft((draft) => ({ ...draft, nickname }))
-                  setCreateStatus('idle')
-                  setCreateError(null)
-                }}
+	                placeholder="예: 멤버 A"
+	                value={createDraft.nickname}
+	                onChange={(event) => {
+	                  changeCreateDraft('nickname', event.currentTarget.value)
+	                }}
               />
             </label>
             <label>
@@ -382,14 +289,11 @@ function ManageView({
                 name="password"
                 type="password"
                 minLength={4}
-                placeholder="4자 이상"
-                value={createDraft.password}
-                onChange={(event) => {
-                  const password = event.currentTarget.value
-                  setCreateDraft((draft) => ({ ...draft, password }))
-                  setCreateStatus('idle')
-                  setCreateError(null)
-                }}
+	                placeholder="4자 이상"
+	                value={createDraft.password}
+	                onChange={(event) => {
+	                  changeCreateDraft('password', event.currentTarget.value)
+	                }}
               />
             </label>
             <button
@@ -424,13 +328,11 @@ function ManageView({
                       <input
                         type="password"
                         minLength={4}
-                        placeholder="새 비밀번호"
-                        value={passwordDrafts[member.id] ?? ''}
-                        onChange={(event) => {
-                          const password = event.currentTarget.value
-                          setPasswordDrafts((drafts) => ({ ...drafts, [member.id]: password }))
-                          setResetStatus((status) => ({ ...status, [member.id]: undefined }))
-                        }}
+	                        placeholder="새 비밀번호"
+	                        value={passwordDrafts[member.id] ?? ''}
+	                        onChange={(event) => {
+	                          changePasswordDraft(member.id, event.currentTarget.value)
+	                        }}
                       />
                       <button
                         type="submit"
