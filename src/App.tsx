@@ -34,7 +34,6 @@ import {
     hasSeenOwnerAccessNotice,
     isGroupRoute,
     isInviteRoute,
-    isMonth,
     loadInitialGroup,
     markOwnerAccessNoticeSeen,
     newId,
@@ -52,7 +51,7 @@ import {
   type SyncStatus,
 } from './appState'
 import { clearGroupLocalAccess, clearGroupSession } from './appSessionUtils'
-import type { LedgerTab, Participant, SessionState, View } from './groupTypes'
+import type { Participant, SessionState } from './groupTypes'
 import HomeScreen from './views/HomeScreen'
 import ScheduleView, { type MobileScheduleTool, type SpecialDayDraft } from './views/ScheduleView'
 import ManageView from './views/ManageView'
@@ -65,6 +64,7 @@ import { useHomeDraft } from './hooks/useHomeDraft'
 import { useOwnerLoginDraft } from './hooks/useOwnerLoginDraft'
 import { useLedgerActions } from './hooks/useLedgerActions'
 import { useOwnerManagementActions, type PendingConfirmation } from './hooks/useOwnerManagementActions'
+import { useAppNavigation } from './hooks/useAppNavigation'
 import {
   activeTreasurerParticipant,
   groupCodeLabel,
@@ -238,6 +238,23 @@ function App() {
     setSyncStatus,
   })
 
+  const {
+    updateSession,
+    changeView,
+    openMobileScheduleTool: openMobileScheduleToolHook,
+    changeLedgerTab,
+    changeMonth,
+  } = useAppNavigation({
+    group,
+    session,
+    setSession,
+    setSelectedMonth,
+    setLinkMenuOpen,
+    setProfileMenuOpen,
+    setMobileMenuOpen,
+    setMobileScheduleTool,
+  })
+
   const resetGroupScopedUi = useCallback(() => {
     setEntryError(null)
     setCopied(null)
@@ -322,12 +339,6 @@ function App() {
     setGroupNameDraft,
   })
 
-  function updateSession(next: SessionState) {
-    setSession(next)
-    saveSession(next)
-    window.history.replaceState(null, '', routeToHash(group, next))
-  }
-
   async function enterGroup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -379,32 +390,6 @@ function App() {
     persist(nextGroup, nextParticipant.id)
     setSelectedMonth(displayMonth)
     updateSession({ ...session, participantId: nextParticipant.id, view: 'schedule', selectedMonth: displayMonth })
-  }
-
-  function changeView(view: View) {
-    setLinkMenuOpen(false)
-    setProfileMenuOpen(false)
-    setMobileMenuOpen(false)
-    setMobileScheduleTool(null)
-    updateSession({ ...session, view })
-  }
-
-  function openMobileScheduleTool(tool: Exclude<MobileScheduleTool, null>) {
-    setLinkMenuOpen(false)
-    setProfileMenuOpen(false)
-    setMobileMenuOpen(false)
-    setMobileScheduleTool(tool)
-    updateSession({ ...session, view: 'schedule' })
-  }
-
-  function changeLedgerTab(ledgerTab: LedgerTab) {
-    updateSession({ ...session, view: 'ledger', ledgerTab })
-  }
-
-  function changeMonth(month: string) {
-    if (!isMonth(month)) return
-    setSelectedMonth(month)
-    updateSession({ ...session, selectedMonth: month })
   }
 
   function renameSelf(event: FormEvent<HTMLFormElement>) {
@@ -888,7 +873,7 @@ function App() {
             copied={copied}
             profileError={profileError}
             changeView={changeView}
-            openMobileScheduleTool={openMobileScheduleTool}
+            openMobileScheduleTool={openMobileScheduleToolHook}
             renameSelf={renameSelf}
             setProfileError={setProfileError}
             copyLink={copyLink}

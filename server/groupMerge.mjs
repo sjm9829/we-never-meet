@@ -71,6 +71,7 @@ export function mergeTreasurerState(existingState, nextState, actorParticipantId
     meetups: nextState.meetups,
     participants: mergeParticipants(existingState.participants, nextState.participants, actorParticipantId, allowActorProfileUpdate),
     dues: nextState.dues,
+    incomes: nextState.incomes,
     dueTargets: normalizeDueTargets(nextState.dueTargets, nextState.participants),
     expenses: nextState.expenses,
     specialDays: nextState.specialDays,
