@@ -35,22 +35,17 @@ import {
   createGroup,
   currentMonth,
   defaultGroup,
-  groupSessionPrefix,
-  groupsStorageKey,
   hasSeenOwnerAccessNotice,
   isGroupRoute,
   isInviteRoute,
   isMonth,
   krw,
-  loadGroup,
-  loadGroups,
   loadInitialGroup,
   markOwnerAccessNoticeSeen,
   monthsBetween,
   newId,
   normalizeDueTargetAmount,
   ownerAccessNoticeKey,
-  ownerAccessNoticePrefix,
   palette,
   parseGroupRoute,
   roleLabel,
@@ -59,13 +54,12 @@ import {
   routeToHash,
   saveGroup,
   saveSession,
-  sessionKey,
   shiftMonth,
-  storageKey,
   tokenPart,
   withDefaultGroupFields,
   type SyncStatus,
 } from './appState'
+import { clearGroupLocalAccess, clearGroupSession } from './appSessionUtils'
 import { dueTargetFieldName, normalizeMeetupId, resetLedgerForm, updateExpenseEntry } from './appFormUtils'
 import type {
   GroupState,
@@ -300,27 +294,6 @@ function App() {
     setSession(next)
     saveSession(next)
     window.history.replaceState(null, '', routeToHash(group, next))
-  }
-
-  function clearGroupSession(shareId: string) {
-    window.localStorage.removeItem(`${groupSessionPrefix}${shareId}`)
-    window.localStorage.removeItem(sessionKey)
-  }
-
-  function clearGroupLocalAccess(shareId: string) {
-    clearGroupSession(shareId)
-    const groups = loadGroups()
-    delete groups[shareId]
-    window.localStorage.setItem(groupsStorageKey, JSON.stringify(groups))
-
-    const savedGroup = loadGroup()
-    if (savedGroup.shareId === shareId) window.localStorage.removeItem(storageKey)
-
-    const ownerNoticePrefix = `${ownerAccessNoticePrefix}${shareId}:`
-    const keysToRemove = Array.from({ length: window.localStorage.length }, (_, index) => window.localStorage.key(index)).filter(
-      (key): key is string => Boolean(key?.startsWith(ownerNoticePrefix)),
-    )
-    keysToRemove.forEach((key) => window.localStorage.removeItem(key))
   }
 
   async function enterGroup(event: FormEvent<HTMLFormElement>) {
