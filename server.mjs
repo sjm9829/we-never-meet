@@ -1,10 +1,20 @@
-import { createHash, pbkdf2Sync, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { serveStaticFile } from './server/staticFiles.mjs'
 import { openDatabase } from './server/database.mjs'
-import { accessKeyFromRequest, headerValue, readJson, requestIp, sendJson } from './server/httpUtils.mjs'
+import {
+  clearOwnerLoginAttempt,
+  hashPassword,
+  normalizeNickname,
+  ownerLoginAttemptKey,
+  ownerLoginLimited,
+  recordOwnerLoginFailure,
+  validPassword,
+  verifyPassword,
+} from './server/authUtils.mjs'
+import { accessKeyFromRequest, headerValue, readJson, sendJson } from './server/httpUtils.mjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const distDir = resolve(root, 'dist')
@@ -19,36 +29,9 @@ const maxStreamTokens = 1000
 const maxGroupStreams = 100
 const groupStreams = new Map()
 const streamTokens = new Map()
-const ownerLoginAttempts = new Map()
-const ownerLoginWindowMs = 10 * 60 * 1000
-const ownerLoginMaxFailures = 8
 const palette = ['#a9c7e8', '#e94b4b', '#e8b6d9', '#8fd39a', '#f3df8e', '#d8b4fe', '#80cbc4']
 
 const db = openDatabase({ dataDir, dbPath })
-
-function ownerLoginAttemptKey(request, shareId, nicknameKey) {
-  return `${requestIp(request)}:${shareId}:${nicknameKey}`
-}
-
-function ownerLoginLimited(key) {
-  const attempt = ownerLoginAttempts.get(key)
-  if (!attempt) return false
-  if (Date.now() - attempt.firstAt > ownerLoginWindowMs) {
-    ownerLoginAttempts.delete(key)
-    return false
-  }
-  return attempt.failures >= ownerLoginMaxFailures
-}
-
-function recordOwnerLoginFailure(key) {
-  const now = Date.now()
-  const attempt = ownerLoginAttempts.get(key)
-  if (!attempt || now - attempt.firstAt > ownerLoginWindowMs) {
-    ownerLoginAttempts.set(key, { firstAt: now, failures: 1 })
-    return
-  }
-  attempt.failures += 1
-}
 
 function sendSse(response, event, data) {
   response.write(`event: ${event}\n`)
@@ -210,10 +193,6 @@ function getGroupRow(shareId) {
     .get(shareId)
 }
 
-function normalizeNickname(nickname) {
-  return nickname.trim().toLocaleLowerCase('ko-KR')
-}
-
 function normalizeDueTargetAmount(value) {
   const amount = Number(value ?? 0)
   if (!Number.isFinite(amount) || amount < 0) return 0
@@ -228,24 +207,6 @@ function normalizeDueTargets(targets, participants) {
     seen.add(target.participantId)
     return [{ participantId: target.participantId, monthlyAmount: normalizeDueTargetAmount(target.monthlyAmount) }]
   })
-}
-
-function validPassword(password) {
-  return typeof password === 'string' && password.trim().length >= 4 && password.length <= 100
-}
-
-function hashPassword(password, salt = randomBytes(16).toString('hex')) {
-  return {
-    salt,
-    passwordHash: pbkdf2Sync(password, salt, 120_000, 32, 'sha256').toString('hex'),
-  }
-}
-
-function verifyPassword(password, authRow) {
-  const { passwordHash } = hashPassword(password, authRow.salt)
-  const left = Buffer.from(passwordHash, 'hex')
-  const right = Buffer.from(authRow.password_hash, 'hex')
-  return left.length === right.length && timingSafeEqual(left, right)
 }
 
 function getParticipantAuth(shareId, nicknameKey) {
@@ -780,7 +741,7 @@ async function handleApi(request, response) {
         return true
       }
 
-      ownerLoginAttempts.delete(attemptKey)
+      clearOwnerLoginAttempt(attemptKey)
       sendJson(response, 200, { state: stateForRole(state, 'owner'), participantId: state.ownerParticipantId })
       return true
     } catch (error) {
