@@ -1,3 +1,216 @@
+@media (max-width: 720px) {
+  .ledger-form,
+  .ledger-form.dues,
+  .ledger-form.income,
+  .ledger-form.expense,
+  .ledger-filter-form,
+  .ledger-filter-form.expense,
+  .bulk-due-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .bulk-due-controls .primary-action {
+    grid-column: auto;
+  }
+
+  .ledger-tools-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ledger-entry-collapsible {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .ledger-entry-collapsible > summary {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 900;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .ledger-entry-collapsible > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ledger-entry-collapsible[open] > summary {
+    border-color: #9bb9a8;
+    background: #eef5ef;
+    color: #224c3b;
+  }
+
+  .due-entry-collapsible .ledger-form.dues,
+  .expense-entry-collapsible .ledger-form.expense,
+  .record-entry-collapsible .ledger-record-form {
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fbfcfa;
+  }
+
+  .due-entry-collapsible .ledger-form.dues,
+  .expense-entry-collapsible .ledger-form.expense,
+  .record-entry-collapsible .ledger-record-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ledger-mobile-field {
+    min-width: 0;
+    display: grid;
+    gap: 5px;
+  }
+
+  .ledger-mobile-field > span {
+    display: block;
+    padding-left: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .ledger-field-wide,
+  .expense-split-picker,
+  .ledger-form-actions,
+  .record-entry-collapsible .ledger-record-form .primary-action {
+    grid-column: 1 / -1;
+  }
+
+  .ledger-form-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: 10px;
+    align-items: center;
+  }
+
+  .ledger-form-actions .continuous-entry-toggle {
+    min-height: 38px;
+    justify-content: flex-start;
+    padding: 0 2px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .ledger-form-actions .continuous-entry-toggle input {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ledger-form-actions .primary-action {
+    min-height: 40px;
+  }
+
+  .expense-split-picker {
+    padding: 8px 10px;
+    background: #fff;
+  }
+
+  .ledger-compact-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ledger-compact-tools.filter-only {
+    grid-template-columns: 1fr;
+  }
+
+  .ledger-tool-panel.bulk-due-panel,
+  .ledger-tool-panel.ledger-income-panel,
+  .ledger-tool-panel.ledger-filter-panel {
+    margin-bottom: 10px;
+  }
+
+  .ledger-tool-panel-header {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .ledger-tool-panel-header span {
+    font-size: 11px;
+  }
+
+  .ledger-tool-panel .bulk-due-form,
+  .ledger-tool-panel .ledger-form.income {
+    padding: 8px;
+  }
+
+  .ledger-form.income {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ledger-form.income .primary-action {
+    grid-column: auto;
+  }
+
+  .ledger-filter-form,
+  .ledger-filter-form.expense {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 0 8px 8px;
+  }
+
+  .ledger-filter-form input,
+  .ledger-filter-form select,
+  .ledger-filter-form button,
+  .ledger-form input,
+  .ledger-form select,
+  .ledger-form button {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ledger-workspace input[type='date'],
+  .ledger-workspace input[type='month'] {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    padding-right: 7px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .ledger-workspace input[type='date']::-webkit-date-and-time-value,
+  .ledger-workspace input[type='month']::-webkit-date-and-time-value {
+    min-inline-size: 0;
+    text-align: left;
+  }
+
+  .ledger-workspace input[type='date']::-webkit-calendar-picker-indicator,
+  .ledger-workspace input[type='month']::-webkit-calendar-picker-indicator {
+    flex: 0 0 auto;
+    margin-left: 2px;
+    padding: 0;
+  }
+
+  .ledger-filter-form label {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .ledger-filter-form .secondary-action {
+    min-height: 34px;
+  }
+}
+
 @media (max-width: 420px) {
   .ledger-workspace .due-entry-collapsible .ledger-form.dues,
   .ledger-workspace .expense-entry-collapsible .ledger-form.expense,
