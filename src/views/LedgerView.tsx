@@ -7,51 +7,20 @@ import {
   ReceiptText,
   Settings,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { meetupLabel } from '../calendarUtils'
 import type { GroupState, LedgerTab, Participant } from '../groupTypes'
-import {
-  buildLedgerBalanceSnapshots,
-  buildMemberDueSummaries,
-  buildMemberMonthlyDueMatrix,
-  sortDueEntries,
-  sortExpenseEntries,
-  sortIncomeEntries,
-  sortLedgerMeetupRecords,
-} from '../ledgerUtils'
 import { MeetupEntryList, Metric } from './viewShared'
-import { participantLabel, sortMeetupsByRecentDate, useMobileLayout } from './viewUtils'
+import { participantLabel, useMobileLayout } from './viewUtils'
 import { DueTargetDialog, MemberDueDetailDialog } from './LedgerDialogs'
 import { ExpenseEntryList } from './ExpenseEntryList'
 import { IncomeLedgerEntryList } from './IncomeLedgerEntryList'
-import {
-  currentMonth,
-  matchesLedgerDate,
-  matchesLedgerQuery,
-  matchesLedgerText,
-  sortIncomeLedgerRows,
-} from './ledgerViewUtils'
+import { LedgerTabButton } from './LedgerTabButton'
+import { currentMonth } from './ledgerViewUtils'
+import { useLedgerFilters } from './useLedgerFilters'
 
 type DueToolPanel = 'bulk' | 'income' | 'filters' | null
-
-type DueLedgerFilters = {
-  participantId: string
-  month: string
-  startDate: string
-  endDate: string
-  query: string
-}
-
-type ExpenseLedgerFilters = {
-  payerName: string
-  category: string
-  meetupId: string
-  month: string
-  startDate: string
-  endDate: string
-  query: string
-}
 
 type LedgerTabDefinition = {
   id: LedgerTab
@@ -149,89 +118,26 @@ function LedgerView({
   const [isDueDetailOpen, setIsDueDetailOpen] = useState(false)
   const [isDueTargetDialogOpen, setIsDueTargetDialogOpen] = useState(false)
   const isMobileLayout = useMobileLayout()
-  const [dueFilters, setDueFilters] = useState<DueLedgerFilters>({
-    participantId: '',
-    month: '',
-    startDate: '',
-    endDate: '',
-    query: '',
-  })
-  const [expenseFilters, setExpenseFilters] = useState<ExpenseLedgerFilters>({
-    payerName: '',
-    category: '',
-    meetupId: '',
-    month: '',
-    startDate: '',
-    endDate: '',
-    query: '',
-  })
-  const filteredDues = sortDueEntries(
-    group.dues.filter((entry) => {
-      const member = group.participants.find((participant) => participant.id === entry.participantId)
-      return (
-        (!dueFilters.participantId || entry.participantId === dueFilters.participantId) &&
-        matchesLedgerDate(entry.date, dueFilters.month, dueFilters.startDate, dueFilters.endDate) &&
-        matchesLedgerQuery([member?.nickname, entry.date, entry.memo, String(entry.amount)], dueFilters.query)
-      )
-    }),
-    group.participants,
-  )
-  const filteredIncomes = dueFilters.participantId
-    ? []
-    : sortIncomeEntries(
-        group.incomes.filter((entry) =>
-          matchesLedgerDate(entry.date, dueFilters.month, dueFilters.startDate, dueFilters.endDate) &&
-          matchesLedgerQuery(['기타 수입', entry.date, entry.memo, String(entry.amount)], dueFilters.query),
-        ),
-      )
-  const filteredIncomeEntryCount = filteredDues.length + filteredIncomes.length
-  const totalIncomeEntryCount = group.dues.length + group.incomes.length
-  const balanceSnapshots = useMemo(
-    () => buildLedgerBalanceSnapshots(group.dues, group.incomes, group.expenses),
-    [group.dues, group.incomes, group.expenses],
-  )
-  const incomeLedgerRows = sortIncomeLedgerRows(filteredDues, filteredIncomes, group.participants, balanceSnapshots)
-  const activeDueFilterCount = [
-    dueFilters.participantId,
-    dueFilters.month,
-    dueFilters.startDate,
-    dueFilters.endDate,
-    dueFilters.query,
-  ].filter(Boolean).length
-  const filteredExpenses = sortExpenseEntries(
-    group.expenses.filter((entry) => {
-      const meetup = group.meetups.find((record) => record.id === entry.meetupId)
-      return (
-        matchesLedgerText(entry.payerName, expenseFilters.payerName) &&
-        matchesLedgerText(entry.category, expenseFilters.category) &&
-        (!expenseFilters.meetupId || entry.meetupId === expenseFilters.meetupId) &&
-        matchesLedgerDate(entry.date, expenseFilters.month, expenseFilters.startDate, expenseFilters.endDate) &&
-        matchesLedgerQuery(
-          [entry.payerName, entry.date, entry.category, entry.memo, meetupLabel(meetup), String(entry.amount)],
-          expenseFilters.query,
-        )
-      )
-    }),
-  )
-  const expenseLedgerRows = filteredExpenses.map((entry) => ({
-    entry,
-    balanceAfter: balanceSnapshots.expenses.get(entry.id) ?? 0,
-  }))
-  const memberDueSummaries = buildMemberDueSummaries(activeParticipants, group.dues, group.dueTargets, group.ownerParticipantId)
-  const memberMonthlyDueMatrix = useMemo(
-    () => buildMemberMonthlyDueMatrix(activeParticipants, group.dues),
-    [activeParticipants, group.dues],
-  )
-  const recentMeetups = useMemo(() => sortMeetupsByRecentDate(group.meetups), [group.meetups])
-  const ledgerMeetups = useMemo(() => sortLedgerMeetupRecords(group.meetups), [group.meetups])
-
-  function resetDueFilters() {
-    setDueFilters({ participantId: '', month: '', startDate: '', endDate: '', query: '' })
-  }
-
-  function resetExpenseFilters() {
-    setExpenseFilters({ payerName: '', category: '', meetupId: '', month: '', startDate: '', endDate: '', query: '' })
-  }
+  const {
+    activeDueFilterCount,
+    dueFilters,
+    expenseFilters,
+    expenseLedgerRows,
+    filteredDues,
+    filteredExpenses,
+    filteredIncomeEntryCount,
+    filteredIncomes,
+    incomeLedgerRows,
+    ledgerMeetups,
+    memberDueSummaries,
+    memberMonthlyDueMatrix,
+    recentMeetups,
+    resetDueFilters,
+    resetExpenseFilters,
+    setDueFilters,
+    setExpenseFilters,
+    totalIncomeEntryCount,
+  } = useLedgerFilters(group, activeParticipants)
 
   return (
     <div className="screen-stack">
@@ -332,7 +238,7 @@ function LedgerView({
       <section className="panel">
         <div className="tabs ledger-tabs" role="tablist" aria-label="회비장 탭">
           {LEDGER_TABS.map((tab) => (
-            <TabButton
+            <LedgerTabButton
               key={tab.id}
               active={activeTab === tab.id}
               label={tab.label}
@@ -799,15 +705,6 @@ function LedgerView({
         )}
       </section>
     </div>
-  )
-}
-
-function TabButton({ active, icon, label, onClick }: { active: boolean; icon: ReactNode; label: string; onClick: () => void }) {
-  return (
-    <button type="button" role="tab" aria-selected={active} className={active ? 'tab active' : 'tab'} onClick={onClick}>
-      {icon}
-      <span>{label}</span>
-    </button>
   )
 }
 
