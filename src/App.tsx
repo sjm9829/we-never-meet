@@ -26,7 +26,6 @@ import {
   resetRemoteParticipantPassword,
   saveRemoteMemberNote,
   saveRemoteGroup,
-  subscribeRemoteGroup,
   transferRemoteOwner,
 } from './groupPersistence'
 import { normalizeExpenseSplitParticipantIds } from './ledgerUtils'
@@ -38,7 +37,6 @@ import {
   createGroup,
   currentMonth,
   defaultGroup,
-  disconnectedSyncFallbackMs,
   groupSessionPrefix,
   groupsStorageKey,
   hasSeenOwnerAccessNotice,
@@ -85,6 +83,7 @@ import ScheduleView, { type MobileScheduleTool, type SpecialDayDraft } from './v
 import ManageView from './views/ManageView'
 import LedgerView from './views/LedgerView'
 import { useHashRouteVersion } from './hooks/useHashRouteVersion'
+import { useRemoteGroupSubscription } from './hooks/useRemoteGroupSubscription'
 import {
   activeTreasurerParticipant,
   groupCodeLabel,
@@ -247,78 +246,20 @@ function App() {
     }
   }, [routeVersion])
 
-  useEffect(() => {
-    if (!participantId) return
-    const route = parseGroupRoute()
-    if (!isRemotePersistenceEnabled() || route?.shareId !== groupShareId || isSyncLoading) return
-
-    let cancelled = false
-    const accessKey =
-      sessionRole === 'owner' ? groupOwnerKey : sessionRole === 'treasurer' ? groupTreasurerKey : groupMemberKey
-    let streamConnected = false
-    const syncSession = {
-      shareId: groupShareId,
-      role: sessionRole,
-      participantId,
-      view: sessionView,
-      ledgerTab: sessionLedgerTab,
-    }
-    const routeStillMatches = () => parseGroupRoute()?.shareId === groupShareId
-    const applyRemoteGroup = (remoteGroup: GroupState) => {
-      if (cancelled || !routeStillMatches()) return
-      const nextGroup = withDefaultGroupFields(remoteGroup)
-      saveGroup(nextGroup)
-      setGroup(nextGroup)
-      setGroupNameDraft(nextGroup.name)
-      window.history.replaceState(null, '', routeToHash(nextGroup, syncSession))
-      setSyncStatus('synced')
-    }
-
-    const unsubscribe = subscribeRemoteGroup(
-      groupShareId,
-      accessKey,
-      participantId,
-      applyRemoteGroup,
-      (error) => {
-        console.error(error)
-        if (String(error).includes('invalidated') || String(error).includes('removed')) setSyncStatus('error')
-      },
-      (connected) => {
-        streamConnected = connected
-      },
-    )
-
-    const fallbackIntervalId = window.setInterval(() => {
-      if (streamConnected) return
-      if (!routeStillMatches()) return
-
-      void loadRemoteGroup(groupShareId, accessKey)
-        .then((remoteGroup) => {
-          if (cancelled || !remoteGroup) return
-          applyRemoteGroup(remoteGroup)
-        })
-        .catch((error) => {
-          console.error(error)
-          if (!cancelled) setSyncStatus('error')
-        })
-    }, disconnectedSyncFallbackMs)
-
-    return () => {
-      cancelled = true
-      unsubscribe()
-      window.clearInterval(fallbackIntervalId)
-    }
-  }, [
-    groupMemberKey,
-    groupOwnerKey,
-    groupShareId,
-    groupTreasurerKey,
-    isSyncLoading,
+  useRemoteGroupSubscription({
     participantId,
-    sessionLedgerTab,
+    groupShareId,
+    groupOwnerKey,
+    groupTreasurerKey,
+    groupMemberKey,
     sessionRole,
     sessionView,
-  ])
+    sessionLedgerTab,
+    isSyncLoading,
+    setSyncStatus,
+    setGroup,
+    setGroupNameDraft,
+  })
 
   useEffect(() => {
     if (!participantId || !isRemotePersistenceEnabled()) return
