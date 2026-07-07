@@ -1,10 +1,10 @@
-import { chmodSync, createReadStream, mkdirSync, statSync } from 'node:fs'
+import { chmodSync, mkdirSync } from 'node:fs'
 import { createHash, pbkdf2Sync, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
-import { stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { DatabaseSync } from 'node:sqlite'
-import { extname, join, normalize, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { serveStaticFile } from './server/staticFiles.mjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const distDir = resolve(root, 'dist')
@@ -66,54 +66,6 @@ db.exec(`
 ensureColumn('groups', 'owner_key', 'text')
 
 db.exec('pragma busy_timeout = 5000')
-
-const mimeTypes = {
-  '.css': 'text/css; charset=utf-8',
-  '.html': 'text/html; charset=utf-8',
-  '.ico': 'image/x-icon',
-  '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.map': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.txt': 'text/plain; charset=utf-8',
-  '.webp': 'image/webp',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-}
-
-const noStoreCacheHeader = 'no-store, no-cache, must-revalidate, max-age=0'
-
-function resolveRequestPath(url) {
-  const pathname = decodeURIComponent(new URL(url, 'http://localhost').pathname)
-  const normalized = normalize(pathname).replace(/^(\.\.[/\\])+/, '')
-  const candidate = resolve(distDir, `.${normalized}`)
-  if (!candidate.startsWith(distDir)) return null
-  return candidate
-}
-
-async function pickFile(url) {
-  const requested = resolveRequestPath(url)
-  if (!requested) return null
-
-  try {
-    const stats = await stat(requested)
-    if (stats.isFile()) return requested
-    if (stats.isDirectory()) {
-      const indexFile = join(requested, 'index.html')
-      if (statSync(indexFile).isFile()) return indexFile
-    }
-  } catch {
-    if (requested.startsWith(join(distDir, 'assets'))) return null
-    return join(distDir, 'index.html')
-  }
-
-  return join(distDir, 'index.html')
-}
-
-function cacheHeader() {
-  return noStoreCacheHeader
-}
 
 function readJson(request) {
   return new Promise((resolve, reject) => {
@@ -1457,48 +1409,7 @@ const server = createServer(async (request, response) => {
     return
   }
 
-  if (!request.url || (request.method !== 'GET' && request.method !== 'HEAD')) {
-    response.writeHead(405)
-    response.end()
-    return
-  }
-
-  const filePath = await pickFile(request.url)
-  if (!filePath) {
-    response.writeHead(404, {
-      'Cache-Control': noStoreCacheHeader,
-      'Content-Type': 'text/plain; charset=utf-8',
-      'X-Content-Type-Options': 'nosniff',
-      'X-Served-By': 'we-never-meet-static',
-    })
-    response.end('Not found')
-    return
-  }
-
-  try {
-    const stats = await stat(filePath)
-    const headers = {
-      'Cache-Control': cacheHeader(filePath),
-      'Content-Length': String(stats.size),
-      'Content-Type': mimeTypes[extname(filePath)] ?? 'application/octet-stream',
-      'X-Content-Type-Options': 'nosniff',
-      'X-Served-By': 'we-never-meet-static',
-    }
-    response.writeHead(200, headers)
-    if (request.method === 'HEAD') {
-      response.end()
-      return
-    }
-    createReadStream(filePath).pipe(response)
-  } catch {
-    response.writeHead(404, {
-      'Cache-Control': noStoreCacheHeader,
-      'Content-Type': 'text/plain; charset=utf-8',
-      'X-Content-Type-Options': 'nosniff',
-      'X-Served-By': 'we-never-meet-static',
-    })
-    response.end('Not found')
-  }
+  await serveStaticFile(request, response, { distDir })
 })
 
 function rejectUpgrade(socket, statusCode, message) {
