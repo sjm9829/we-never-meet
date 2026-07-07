@@ -69,7 +69,7 @@ import type {
   SessionState,
   View,
 } from './groupTypes'
-import HomeScreen, { type HomeDraft, type OwnerLoginDraft } from './views/HomeScreen'
+import HomeScreen, { type OwnerLoginDraft } from './views/HomeScreen'
 import ScheduleView, { type MobileScheduleTool, type SpecialDayDraft } from './views/ScheduleView'
 import ManageView from './views/ManageView'
 import LedgerView from './views/LedgerView'
@@ -77,6 +77,7 @@ import { useHashRouteVersion } from './hooks/useHashRouteVersion'
 import { useRemoteGroupSubscription } from './hooks/useRemoteGroupSubscription'
 import { useGroupPersistenceActions } from './hooks/useGroupPersistenceActions'
 import { useMemberNotes } from './hooks/useMemberNotes'
+import { useHomeDraft } from './hooks/useHomeDraft'
 import {
   activeTreasurerParticipant,
   groupCodeLabel,
@@ -127,12 +128,14 @@ function App() {
     memo: '',
     repeatsYearly: true,
   })
-  const [homeDraft, setHomeDraft] = useState<HomeDraft>({
-    month: currentMonth(),
-    nickname: '',
-    password: '',
-    availability: [],
-  })
+  const {
+    changeHomeMonth,
+    changeHomeNickname,
+    changeHomePassword,
+    homeDraft,
+    moveHomeMonth,
+    toggleHomeAvailability,
+  } = useHomeDraft()
   const [ownerLoginDraft, setOwnerLoginDraft] = useState<OwnerLoginDraft>({
     groupCode: '',
     nickname: '',
@@ -1182,30 +1185,6 @@ function App() {
     setSyncStatus('local')
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
     bumpRouteVersion()
-  }
-
-  function changeHomeMonth(month: string) {
-    if (!isMonth(month)) return
-    setHomeDraft({ ...homeDraft, month })
-  }
-
-  function moveHomeMonth(offset: number) {
-    changeHomeMonth(shiftMonth(homeDraft.month, offset))
-  }
-
-  function changeHomeNickname(nickname: string) {
-    setHomeDraft({ ...homeDraft, nickname })
-  }
-
-  function changeHomePassword(password: string) {
-    setHomeDraft({ ...homeDraft, password })
-  }
-
-  function toggleHomeAvailability(date: string) {
-    const availability = homeDraft.availability.includes(date)
-      ? homeDraft.availability.filter((candidate) => candidate !== date)
-      : [...homeDraft.availability, date]
-    setHomeDraft({ ...homeDraft, availability })
   }
 
   if (isInviteRoute() && !isGroupRoute(group) && syncStatus === 'loading') {
