@@ -69,7 +69,7 @@ import type {
   SessionState,
   View,
 } from './groupTypes'
-import HomeScreen, { type OwnerLoginDraft } from './views/HomeScreen'
+import HomeScreen from './views/HomeScreen'
 import ScheduleView, { type MobileScheduleTool, type SpecialDayDraft } from './views/ScheduleView'
 import ManageView from './views/ManageView'
 import LedgerView from './views/LedgerView'
@@ -78,6 +78,7 @@ import { useRemoteGroupSubscription } from './hooks/useRemoteGroupSubscription'
 import { useGroupPersistenceActions } from './hooks/useGroupPersistenceActions'
 import { useMemberNotes } from './hooks/useMemberNotes'
 import { useHomeDraft } from './hooks/useHomeDraft'
+import { useOwnerLoginDraft } from './hooks/useOwnerLoginDraft'
 import {
   activeTreasurerParticipant,
   groupCodeLabel,
@@ -136,15 +137,16 @@ function App() {
     moveHomeMonth,
     toggleHomeAvailability,
   } = useHomeDraft()
-  const [ownerLoginDraft, setOwnerLoginDraft] = useState<OwnerLoginDraft>({
-    groupCode: '',
-    nickname: '',
-    password: '',
-  })
+  const {
+    changeOwnerLoginDraft,
+    ownerLoginDraft,
+    ownerLoginError,
+    resetOwnerLoginDraft,
+    setOwnerLoginError,
+  } = useOwnerLoginDraft()
   const [profileError, setProfileError] = useState<string | null>(null)
   const [leavePassword, setLeavePassword] = useState('')
   const [leaveError, setLeaveError] = useState<string | null>(null)
-  const [ownerLoginError, setOwnerLoginError] = useState<string | null>(null)
   const [dismissedOwnerAccessNoticeKey, setDismissedOwnerAccessNoticeKey] = useState<string | null>(null)
   const [pendingConfirmation, setPendingConfirmation] = useState<PendingConfirmation | null>(null)
   const isSyncLoading = syncStatus === 'loading'
@@ -1116,10 +1118,6 @@ function App() {
     window.history.replaceState(null, '', routeToHash(nextGroup, nextSession))
   }
 
-  function changeOwnerLoginDraft(field: keyof OwnerLoginDraft, value: string) {
-    setOwnerLoginDraft({ ...ownerLoginDraft, [field]: value })
-  }
-
   function loginOwnerFromHome(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!ownerLoginDraft.groupCode.trim() || !ownerLoginDraft.nickname.trim() || ownerLoginDraft.password.trim().length < 4) {
@@ -1175,8 +1173,7 @@ function App() {
     const nextGroup = defaultGroup()
     saveSequenceRef.current += 1
     clearGroupLocalAccess(group.shareId)
-    setOwnerLoginDraft({ groupCode: '', nickname: '', password: '' })
-    setOwnerLoginError(null)
+    resetOwnerLoginDraft()
     resetGroupScopedUi()
     setGroup(nextGroup)
     setGroupNameDraft(nextGroup.name)
