@@ -10,7 +10,7 @@ import {
   Settings,
   ShieldAlert,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import './App.css'
 import {
@@ -18,13 +18,11 @@ import {
   enterRemoteParticipant,
   isRemotePersistenceEnabled,
   leaveRemoteGroup,
-  loadRemoteMemberNotes,
   loadRemoteGroup,
   loginRemoteOwner,
   participantPasswordErrorLabel,
   rotateRemoteOwnerLink,
   resetRemoteParticipantPassword,
-  saveRemoteMemberNote,
   saveRemoteGroup,
   transferRemoteOwner,
 } from './groupPersistence'
@@ -72,7 +70,6 @@ import { dueTargetFieldName, normalizeMeetupId, resetLedgerForm, updateExpenseEn
 import type {
   GroupState,
   LedgerTab,
-  MemberNote,
   MeetupRecord,
   Participant,
   SessionState,
@@ -85,6 +82,7 @@ import LedgerView from './views/LedgerView'
 import { useHashRouteVersion } from './hooks/useHashRouteVersion'
 import { useRemoteGroupSubscription } from './hooks/useRemoteGroupSubscription'
 import { useGroupPersistenceActions } from './hooks/useGroupPersistenceActions'
+import { useMemberNotes } from './hooks/useMemberNotes'
 import {
   activeTreasurerParticipant,
   groupCodeLabel,
@@ -127,8 +125,6 @@ function App() {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(
     isRemotePersistenceEnabled() ? 'loading' : 'local',
   )
-  const [memberNotes, setMemberNotes] = useState<MemberNote[]>([])
-  const [memberNoteDrafts, setMemberNoteDrafts] = useState<Record<string, string>>({})
   const [groupNameDraft, setGroupNameDraft] = useState(group.name)
   const [specialDayDraft, setSpecialDayDraft] = useState<SpecialDayDraft>({
     date: '',
@@ -194,6 +190,13 @@ function App() {
   const groupOwnerKey = group.ownerKey
   const groupMemberKey = group.memberKey
   const groupTreasurerKey = group.treasurerKey
+  const {
+    changeMemberNoteDraft,
+    memberNoteDrafts,
+    memberNotes,
+    resetMemberNotes,
+    saveMemberNote,
+  } = useMemberNotes(group, sessionRole, participantId, setSyncStatus)
   const calendarCells = useMemo(() => buildCalendarCells(selectedMonth), [selectedMonth])
   const monthlyAvailability = group.availability.filter((entry) => entry.date.startsWith(selectedMonth))
   const duesTotal = group.dues.reduce((total, entry) => total + entry.amount, 0)
@@ -208,6 +211,21 @@ function App() {
       .filter((entry) => entry.participantId === member.id)
       .reduce((total, entry) => total + entry.amount, 0),
   }))
+
+  const resetGroupScopedUi = useCallback(() => {
+    setEntryError(null)
+    setCopied(null)
+    setLinkMenuOpen(false)
+    setProfileMenuOpen(false)
+    setMobileMenuOpen(false)
+    setLeaveHomeConfirmOpen(false)
+    setMobileScheduleTool(null)
+    setProfileError(null)
+    setLeavePassword('')
+    setLeaveError(null)
+    resetMemberNotes()
+    setSpecialDayDraft({ date: '', title: '', place: '', memo: '', repeatsYearly: true })
+  }, [resetMemberNotes])
 
   useEffect(() => {
     let cancelled = false
@@ -261,7 +279,7 @@ function App() {
     return () => {
       cancelled = true
     }
-  }, [routeVersion])
+  }, [resetGroupScopedUi, routeVersion])
 
   useRemoteGroupSubscription({
     participantId,
@@ -277,27 +295,6 @@ function App() {
     setGroup,
     setGroupNameDraft,
   })
-
-  useEffect(() => {
-    if (!participantId || !isRemotePersistenceEnabled()) return
-
-    let cancelled = false
-    const accessKey =
-      sessionRole === 'owner' ? groupOwnerKey : sessionRole === 'treasurer' ? groupTreasurerKey : groupMemberKey
-    void loadRemoteMemberNotes(groupShareId, accessKey, participantId)
-      .then((notes) => {
-        if (cancelled || parseGroupRoute()?.shareId !== groupShareId) return
-        setMemberNotes(notes)
-        setMemberNoteDrafts(Object.fromEntries(notes.map((note) => [note.subjectParticipantId, note.note])))
-      })
-      .catch((error) => {
-        console.error(error)
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [groupMemberKey, groupOwnerKey, groupShareId, groupTreasurerKey, participantId, sessionRole])
 
   function updateSession(next: SessionState) {
     setSession(next)
@@ -324,22 +321,6 @@ function App() {
       (key): key is string => Boolean(key?.startsWith(ownerNoticePrefix)),
     )
     keysToRemove.forEach((key) => window.localStorage.removeItem(key))
-  }
-
-  function resetGroupScopedUi() {
-    setEntryError(null)
-    setCopied(null)
-    setLinkMenuOpen(false)
-    setProfileMenuOpen(false)
-    setMobileMenuOpen(false)
-    setLeaveHomeConfirmOpen(false)
-    setMobileScheduleTool(null)
-    setProfileError(null)
-    setLeavePassword('')
-    setLeaveError(null)
-    setMemberNotes([])
-    setMemberNoteDrafts({})
-    setSpecialDayDraft({ date: '', title: '', place: '', memo: '', repeatsYearly: true })
   }
 
   async function enterGroup(event: FormEvent<HTMLFormElement>) {
@@ -1088,28 +1069,6 @@ function App() {
       .catch((error) => {
         console.error(error)
         setLeaveError(participantPasswordErrorLabel(error))
-        setSyncStatus('error')
-      })
-  }
-
-  function changeMemberNoteDraft(subjectParticipantId: string, note: string) {
-    setMemberNoteDrafts((drafts) => ({ ...drafts, [subjectParticipantId]: note }))
-  }
-
-  function saveMemberNote(subjectParticipantId: string) {
-    if (!participant) return
-    const note = memberNoteDrafts[subjectParticipantId] ?? ''
-    const savedNote = memberNotes.find((memberNote) => memberNote.subjectParticipantId === subjectParticipantId)?.note ?? ''
-    if (note === savedNote) return
-    const noteShareId = group.shareId
-    void saveRemoteMemberNote(noteShareId, accessKeyFor(group, session.role), participant.id, subjectParticipantId, note)
-      .then((notes) => {
-        if (parseGroupRoute()?.shareId !== noteShareId) return
-        setMemberNotes(notes)
-        setMemberNoteDrafts(Object.fromEntries(notes.map((memberNote) => [memberNote.subjectParticipantId, memberNote.note])))
-      })
-      .catch((error) => {
-        console.error(error)
         setSyncStatus('error')
       })
   }
