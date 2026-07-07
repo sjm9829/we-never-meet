@@ -2,14 +2,16 @@ import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const PLAYWRIGHT_RESOLVE_FROM = process.env.PLAYWRIGHT_RESOLVE_FROM || __dirname;
-const BASE_URL = process.env.BASE_URL || 'http://localhost:5174';
+const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:5174';
 const ROUTE = process.env.ROUTE || '/';
 const ARTIFACT_DIR = process.env.ARTIFACT_DIR || join(__dirname, '..', '.artifacts', 'screenshot-verify');
 const WAIT_FOR_SELECTOR = process.env.WAIT_FOR_SELECTOR || 'body';
+const AUTO_START_SERVER = process.env.AUTO_START_SERVER !== '0' && !process.env.BASE_URL;
 
 let playwright;
 try {
@@ -26,6 +28,54 @@ try {
 }
 
 const { chromium } = playwright;
+
+async function waitForUrl(url, timeoutMs = 15000) {
+  const deadline = Date.now() + timeoutMs;
+  let lastError;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch (error) {
+      lastError = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw lastError ?? new Error(`Timed out waiting for ${url}`);
+}
+
+async function startDevServer() {
+  if (!AUTO_START_SERVER) return null;
+  const url = new URL(BASE_URL);
+  const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', url.hostname, '--port', url.port || '5174'], {
+    cwd: join(__dirname, '..'),
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let output = '';
+  server.stdout.on('data', (chunk) => {
+    output += chunk.toString();
+  });
+  server.stderr.on('data', (chunk) => {
+    output += chunk.toString();
+  });
+  try {
+    await waitForUrl(BASE_URL);
+    return server;
+  } catch (error) {
+    stopDevServer(server);
+    throw new Error(`Dev server did not start: ${error.message}\n${output}`);
+  }
+}
+
+function stopDevServer(server) {
+  if (!server || server.killed) return;
+  try {
+    process.kill(-server.pid, 'SIGTERM');
+  } catch {
+    server.kill('SIGTERM');
+  }
+}
 
 async function verifyScreenshot(browser, viewport, fileName, isMobile = false) {
   const context = await browser.newContext({
@@ -80,6 +130,7 @@ async function main() {
   const results = [];
   let hasFailure = false;
 
+  const server = await startDevServer();
   const browser = await chromium.launch();
 
   try {
@@ -98,6 +149,7 @@ async function main() {
     }
   } finally {
     await browser.close();
+    stopDevServer(server);
   }
 
   const summary = {
