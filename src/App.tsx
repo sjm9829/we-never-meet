@@ -84,6 +84,7 @@ import ManageView from './views/ManageView'
 import LedgerView from './views/LedgerView'
 import { useHashRouteVersion } from './hooks/useHashRouteVersion'
 import { useRemoteGroupSubscription } from './hooks/useRemoteGroupSubscription'
+import { useGroupPersistenceActions } from './hooks/useGroupPersistenceActions'
 import {
   activeTreasurerParticipant,
   groupCodeLabel,
@@ -151,6 +152,15 @@ function App() {
   const activeParticipants = useMemo(() => group.participants.filter(isActiveParticipant), [group.participants])
   const participant = activeParticipants.find((candidate) => candidate.id === session.participantId)
   const participantId = participant?.id
+
+  const { persist } = useGroupPersistenceActions(
+    session,
+    participantId,
+    saveSequenceRef,
+    setGroup,
+    setGroupNameDraft,
+    setSyncStatus,
+  )
   const memberUrl = buildGroupUrl(group, 'member')
   const ownerUrl = buildGroupUrl(group, 'owner')
   const sessionRole = session.role
@@ -281,31 +291,6 @@ function App() {
       cancelled = true
     }
   }, [groupMemberKey, groupOwnerKey, groupShareId, groupTreasurerKey, participantId, sessionRole])
-
-  function persist(next: GroupState, actorParticipantId?: string) {
-    setGroup(next)
-    saveGroup(next)
-    if (!isRemotePersistenceEnabled()) return
-
-    const saveSequence = saveSequenceRef.current + 1
-    saveSequenceRef.current = saveSequence
-    setSyncStatus('syncing')
-    void saveRemoteGroup(next, accessKeyFor(next, session.role), actorParticipantId ?? participantId)
-      .then((savedGroup) => {
-        if (saveSequence !== saveSequenceRef.current) return
-        const remoteGroup = withDefaultGroupFields(savedGroup)
-        saveGroup(remoteGroup)
-        setGroup(remoteGroup)
-        setGroupNameDraft(remoteGroup.name)
-        window.history.replaceState(null, '', routeToHash(remoteGroup, session))
-        setSyncStatus('synced')
-      })
-      .catch((error) => {
-        if (saveSequence !== saveSequenceRef.current) return
-        console.error(error)
-        setSyncStatus('error')
-      })
-  }
 
   function updateSession(next: SessionState) {
     setSession(next)
