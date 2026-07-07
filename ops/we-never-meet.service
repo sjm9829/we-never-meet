@@ -1,0 +1,15 @@
+[Unit]
+Description=We Never Meet static web server
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/sjm9829/.openclaw/workspace/we-never-meet
+Environment=HOST=0.0.0.0
+Environment=PORT=5173
+ExecStart=/usr/bin/node /home/sjm9829/.openclaw/workspace/we-never-meet/server.mjs
+Restart=always
+RestartSec=2s
+
+[Install]
+WantedBy=default.target

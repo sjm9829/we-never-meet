@@ -1,0 +1,10 @@
+[Unit]
+Description=Run We Never Meet SQLite backup daily
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+Unit=we-never-meet-backup.service
+
+[Install]
+WantedBy=timers.target

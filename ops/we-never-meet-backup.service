@@ -1,0 +1,7 @@
+[Unit]
+Description=We Never Meet daily SQLite backup
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/sjm9829/.openclaw/workspace/we-never-meet
+ExecStart=/usr/bin/npm run server:backup

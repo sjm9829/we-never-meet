@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="We Never Meet">
+  <rect width="48" height="48" rx="12" fill="#f5f8f3"/>
+  <rect x="9" y="10" width="30" height="30" rx="7" fill="#ffffff" stroke="#17443a" stroke-width="3"/>
+  <path fill="#2f755e" d="M9 17c0-3.866 3.134-7 7-7h16c3.866 0 7 3.134 7 7v5H9v-5Z"/>
+  <path stroke="#ffffff" stroke-linecap="round" stroke-width="3" d="M17 8v7M31 8v7"/>
+  <path stroke="#17443a" stroke-linecap="round" stroke-width="3" d="M16 29h16M16 35h9"/>
+  <circle cx="16" cy="29" r="2" fill="#f3c660"/>
+  <circle cx="16" cy="35" r="2" fill="#e57055"/>
+  <path fill="none" stroke="#2f755e" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="m27 34 3 3 6-8"/>
+</svg>
