@@ -94,7 +94,13 @@ import {
 } from './views/viewUtils'
 import { MobileHeaderMenu } from './components/MobileHeaderMenu'
 import { SyncPill } from './components/SyncPill'
-import { ConfirmActionDialog, NavButton, OwnerAccessNotice } from './components/AppChrome'
+import {
+  ConfirmActionDialog,
+  InvalidInviteScreen,
+  LoadingInviteScreen,
+  NavButton,
+  OwnerAccessNotice,
+} from './components/AppChrome'
 
 type PendingConfirmation = {
   title: string
@@ -1665,33 +1671,6 @@ function App() {
             />
           )}
         </div>
-      </section>
-    </main>
-  )
-}
-
-function InvalidInviteScreen() {
-  return (
-    <main className="landing-shell">
-      <section className="landing-panel narrow">
-        <p className="eyebrow">링크 오류</p>
-        <h1>방을 찾을 수 없어요</h1>
-        <p>모임장이 복사한 입장 링크를 다시 받아주세요.</p>
-        <a className="primary-action text-link" href="/">
-          처음부터 시작
-        </a>
-      </section>
-    </main>
-  )
-}
-
-function LoadingInviteScreen() {
-  return (
-    <main className="landing-shell">
-      <section className="landing-panel narrow">
-        <p className="eyebrow">입장 링크</p>
-        <h1>방을 불러오는 중이에요</h1>
-        <p>서버에 저장된 모임 정보를 확인하고 있습니다.</p>
       </section>
     </main>
   )
