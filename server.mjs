@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,11 +9,7 @@ import { createGroupParticipantActions } from './server/groupParticipants.mjs'
 import { createOwnerLoginHandler } from './server/ownerLoginHandler.mjs'
 import { createMemberNotesHandler } from './server/memberNotesHandler.mjs'
 import { createOwnerActionsHandler } from './server/ownerActionsHandler.mjs'
-import {
-  normalizeNickname,
-  validPassword,
-  verifyPassword,
-} from './server/authUtils.mjs'
+import { createParticipantActionsHandler } from './server/participantActionsHandler.mjs'
 import { accessKeyFromRequest, headerValue, readJson, sendJson } from './server/httpUtils.mjs'
 import { createGroupStreamHub, sendStreamEvent } from './server/groupStreams.mjs'
 import {
@@ -27,13 +23,9 @@ import {
 import {
   accessRoleFor,
   activeParticipantExists,
-  activeParticipants,
   activeTreasurerParticipantId,
-  defaultSettings,
-  normalizeGroupCode,
   normalizeState,
   parseState,
-  participantExists,
   stateForRole,
   validGroupState,
 } from './server/groupState.mjs'
@@ -80,15 +72,6 @@ const handleMemberNotes = createMemberNotesHandler({
   getMemberNotes,
   upsertMemberNote,
 })
-const {
-  handleOwnerLink,
-  handleOwnerTransfer,
-} = createOwnerActionsHandler({
-  broadcastGroupUpdate,
-  db,
-  getGroupRow,
-  transferOwner,
-})
 
 function rowFromState(state) {
   return {
@@ -109,6 +92,30 @@ const {
   activeParticipantExists,
   rowFromState,
   stateForRole,
+})
+const {
+  handleOwnerLink,
+  handleOwnerTransfer,
+} = createOwnerActionsHandler({
+  broadcastGroupUpdate,
+  db,
+  getGroupRow,
+  transferOwner,
+})
+const {
+  handleParticipantEntry,
+  handleParticipantLeave,
+  handleParticipantPassword,
+} = createParticipantActionsHandler({
+  broadcastGroupUpdate,
+  getGroupRow,
+  getParticipantAuth,
+  insertParticipantAuth,
+  leaveParticipant,
+  palette,
+  resetParticipantPassword,
+  runTransaction,
+  upsertGroup,
 })
 
 async function handleApi(request, response) {
@@ -203,183 +210,15 @@ async function handleApi(request, response) {
   }
 
   if (childResource === 'participants') {
-    if (request.method !== 'POST') {
-      sendJson(response, 405, { error: 'method not allowed' })
-      return true
-    }
-
-    try {
-      const body = await readJson(request)
-      const accessKey = accessKeyFromRequest(request, url, body)
-      const nickname = typeof body.nickname === 'string' ? body.nickname.trim() : ''
-      const password = typeof body.password === 'string' ? body.password : ''
-      if (!nickname || !validPassword(password)) {
-        sendJson(response, 400, { error: 'nickname and password required' })
-        return true
-      }
-
-      const result = runTransaction(() => {
-        const row = getGroupRow(shareId)
-        if (!row) {
-          return { status: 404, body: { error: 'group not found' } }
-        }
-        const state = parseState(row)
-        const role = accessRoleFor(row, state, accessKey)
-        if (!role) {
-          return { status: 403, body: { error: 'invalid access key' } }
-        }
-        const assignedTreasurerParticipantId = activeTreasurerParticipantId(state)
-
-        const nicknameKey = normalizeNickname(nickname)
-        if (state.blockedNicknameKeys.includes(nicknameKey)) {
-          return { status: 403, body: { error: 'participant removed' } }
-        }
-        const authRow = getParticipantAuth(shareId, nicknameKey)
-        if (authRow && !verifyPassword(password, authRow)) {
-          return { status: 403, body: { error: 'invalid nickname password' } }
-        }
-
-        const existingParticipant = state.participants.find(
-          (participant) => participantIsActive(participant) && normalizeNickname(participant.nickname) === nicknameKey,
-        )
-
-        if (existingParticipant) {
-          if (role === 'treasurer' && assignedTreasurerParticipantId && existingParticipant.id !== assignedTreasurerParticipantId) {
-            return { status: 403, body: { error: 'treasurer already assigned' } }
-          }
-          if (role === 'treasurer' && !assignedTreasurerParticipantId) {
-            return { status: 403, body: { error: 'treasurer participant required' } }
-          }
-          if (!authRow) insertParticipantAuth(shareId, nicknameKey, existingParticipant.id, password)
-          return { status: 200, body: { state: stateForRole(state, role), participantId: existingParticipant.id } }
-        }
-
-        if (role === 'treasurer') {
-          return { status: 403, body: { error: assignedTreasurerParticipantId ? 'treasurer already assigned' : 'treasurer participant required' } }
-        }
-
-        const participant = {
-          id: randomUUID(),
-          nickname,
-          color: palette[activeParticipants(state.participants).length % palette.length],
-        }
-        const nextState = {
-          ...state,
-          participants: [...state.participants, participant],
-        }
-        insertParticipantAuth(shareId, nicknameKey, participant.id, password)
-        upsertGroup(nextState)
-        return {
-          status: 200,
-          body: { state: stateForRole(nextState, role), participantId: participant.id },
-          broadcast: nextState,
-        }
-      })
-
-      if (result.broadcast) broadcastGroupUpdate(result.broadcast)
-      sendJson(response, result.status, result.body)
-      return true
-    } catch (error) {
-      sendJson(response, 400, { error: error.message })
-      return true
-    }
+    return handleParticipantEntry(request, response, url, shareId)
   }
 
   if (childResource === 'participant-password') {
-    if (request.method !== 'POST') {
-      sendJson(response, 405, { error: 'method not allowed' })
-      return true
-    }
-
-    try {
-      const body = await readJson(request)
-      const accessKey = accessKeyFromRequest(request, url, body)
-      const participantId = typeof body.participantId === 'string' ? body.participantId : ''
-      const password = typeof body.password === 'string' ? body.password : ''
-      if (!participantId || !validPassword(password)) {
-        sendJson(response, 400, { error: 'participant and password required' })
-        return true
-      }
-
-      const row = getGroupRow(shareId)
-      if (!row) {
-        sendJson(response, 404, { error: 'group not found' })
-        return true
-      }
-
-      const state = parseState(row)
-      if (accessRoleFor(row, state, accessKey) !== 'owner') {
-        sendJson(response, 403, { error: 'owner access required' })
-        return true
-      }
-
-      const participant = state.participants.find((candidate) => candidate.id === participantId)
-      if (!participantIsActive(participant)) {
-        sendJson(response, 403, { error: 'invalid participant' })
-        return true
-      }
-
-      resetParticipantPassword(shareId, normalizeNickname(participant.nickname), participant.id, password)
-      sendJson(response, 200, { ok: true })
-      return true
-    } catch (error) {
-      sendJson(response, 400, { error: error.message })
-      return true
-    }
+    return handleParticipantPassword(request, response, url, shareId)
   }
 
   if (childResource === 'participant-leave') {
-    if (request.method !== 'POST') {
-      sendJson(response, 405, { error: 'method not allowed' })
-      return true
-    }
-
-    try {
-      const body = await readJson(request)
-      const accessKey = accessKeyFromRequest(request, url, body)
-      const participantId = typeof body.participantId === 'string' ? body.participantId : ''
-      const password = typeof body.password === 'string' ? body.password : ''
-      if (!participantId || !validPassword(password)) {
-        sendJson(response, 400, { error: 'participant and password required' })
-        return true
-      }
-
-      const row = getGroupRow(shareId)
-      if (!row) {
-        sendJson(response, 404, { error: 'group not found' })
-        return true
-      }
-
-      const state = parseState(row)
-      const role = accessRoleFor(row, state, accessKey)
-      if (!role) {
-        sendJson(response, 403, { error: 'invalid access key' })
-        return true
-      }
-      if (participantId === state.ownerParticipantId) {
-        sendJson(response, 403, { error: 'owner cannot leave group' })
-        return true
-      }
-      if (!activeParticipantExists(state, participantId)) {
-        sendJson(response, 403, { error: 'invalid participant' })
-        return true
-      }
-      const participant = state.participants.find((candidate) => candidate.id === participantId)
-      const authRow = participant ? getParticipantAuth(shareId, normalizeNickname(participant.nickname)) : null
-      if (!authRow || authRow.participant_id !== participantId || !verifyPassword(password, authRow)) {
-        sendJson(response, 403, { error: 'invalid nickname password' })
-        return true
-      }
-
-      const wasTreasurerParticipant = participantId === activeTreasurerParticipantId(state)
-      const nextState = leaveParticipant(shareId, state, participantId)
-      broadcastGroupUpdate(nextState)
-      sendJson(response, 200, { state: stateForRole(nextState, wasTreasurerParticipant ? 'member' : role) })
-      return true
-    } catch (error) {
-      sendJson(response, 400, { error: error.message })
-      return true
-    }
+    return handleParticipantLeave(request, response, url, shareId)
   }
 
   if (childResource === 'notes') {
