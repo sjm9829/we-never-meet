@@ -3,7 +3,6 @@ import {
   ClipboardList,
   Copy,
   Crown,
-  DoorOpen,
   House,
   LogOut,
   PiggyBank,
@@ -79,6 +78,7 @@ import {
   LoadingInviteScreen,
   NavButton,
   OwnerAccessNotice,
+  ParticipantEntryScreen,
 } from './components/AppChrome'
 
 function App() {
@@ -776,21 +776,12 @@ function App() {
 
   if (!participant) {
     return (
-      <main className="landing-shell">
-        <section className="landing-panel narrow">
-          <p className="eyebrow">{roleLabel(session.role)} 입장</p>
-          <h1>{group.name}</h1>
-          <form onSubmit={enterGroup} className="nickname-form">
-            <input name="nickname" placeholder="예: 멤버 A" autoFocus />
-            <input name="password" type="password" placeholder="닉네임 비밀번호" />
-            <button type="submit" className="primary-action">
-              <DoorOpen size={16} />
-              입장
-            </button>
-          </form>
-          {entryError && <p className="form-error">{entryError}</p>}
-        </section>
-      </main>
+      <ParticipantEntryScreen
+        roleLabelText={roleLabel(session.role)}
+        groupName={group.name}
+        entryError={entryError}
+        onSubmit={enterGroup}
+      />
     )
   }
 

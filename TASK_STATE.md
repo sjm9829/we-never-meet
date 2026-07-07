@@ -1,7 +1,7 @@
 # We Never Meet Server DB Activation
 
-Status: server static hosting active; local SQLite DB live; near-realtime sync active; nickname password auth active; manual DB backup ready; daily backup timer active; write transactions hardened; expense split participant capture live; owner multi-room switching fixed; visible switch button live; realtime reopen regression fixed; profile rename and local month navigation live
-Updated: 2026-06-17
+Status: server static hosting active; local SQLite DB live; near-realtime sync active; nickname password auth active; manual DB backup ready; daily backup timer active; write transactions hardened; expense split participant capture live; owner multi-room switching fixed; visible switch button live; realtime reopen regression fixed; profile rename and local month navigation live; refactor loop slice 1A landed
+Updated: 2026-07-08
 
 ## Current State
 
@@ -26,7 +26,7 @@ Updated: 2026-06-17
 - Public sample placeholders, default group data, and seed records have been anonymized to generic sample members.
 - Manual SQLite backup is available through `npm run server:backup`.
 - Backup files and manifests are written under private `data/backups/` with `0700` directory and `0600` file permissions.
-- Daily user-systemd backup timer is installed and active; next scheduled run is 2026-06-18 03:30 KST.
+- Daily user-systemd backup timer is installed and active; check status with `systemctl --user status we-never-meet-backup.timer` and `journalctl --user -u we-never-meet-backup.service` when needed.
 - Owners can return to owner login from the management screen and switch between multiple rooms in the same browser session.
 - Logged-in users now have a visible header `모임 전환` button on every main view.
 - Browser session state is now also stored per room, keyed by `shareId`.
@@ -41,6 +41,10 @@ Updated: 2026-06-17
 - Participant join and group PUT save routes now read the latest row, validate role/access, merge, sync auth names, and write inside `BEGIN IMMEDIATE` transactions to reduce stale JSON overwrites.
 - Expense entries can store optional `splitParticipantIds`; missing values are treated as all active participants for backward compatibility.
 - Expense add/edit UI includes a compact `정산 대상` participant picker and expense rows display `정산 전원` / `정산 N명` labels.
+- Refactor loop slice 1A landed (commit e2f2a98 "Refactor server handlers and add merge tests"):
+  - `server/apiHandler.mjs` and `server/socketUpgradeHandler.mjs` were extracted from `server.mjs`.
+  - App navigation state was extracted into `src/hooks/useAppNavigation.ts`.
+  - Server merge/state tests now cover role merge behavior including treasurer incomes.
 
 ## Verification
 
@@ -68,6 +72,7 @@ Updated: 2026-06-17
 - Profile rename, local month, and view-tab isolation verification passed locally and live in `.artifacts/profile-month/`.
 - Concurrent participant join smoke passed against a temporary SQLite DB and local port; 12 simultaneous joins preserved all 13 final participants including the owner.
 - Expense split participant picker verification passed with `npm test`, `npm run lint`, `npm run build`, and Playwright desktop/mobile screenshots in `.artifacts/expense-split-*-clear.png`.
+- On 2026-07-08: `npm run test` passed, `npm run lint` passed, `npm run build` passed.
 
 ## Server Hosting
 
@@ -96,7 +101,8 @@ Updated: 2026-06-17
 
 ## Next Action
 
-1. Use newly generated links for real rooms.
-2. Monitor `journalctl --user -u we-never-meet.service` if sync errors appear.
-3. Confirm the first automatic daily backup after the 2026-06-18 03:30 KST trigger with `journalctl --user -u we-never-meet-backup.service -n 50`.
-4. Consider full account-level login only if cross-device personal room lists become a product requirement.
+1. Keep using newly generated links for real rooms.
+2. Monitor `we-never-meet.service` logs if sync errors appear.
+3. For the next refactor slice, add direct tests for `createApiHandler` and `createSocketUpgradeHandler`.
+4. Consider `App.tsx` slice extraction only after handler test coverage is in place.
+5. Treat relational DB migration as a separate approval-gated migration project.
