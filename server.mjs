@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { serveStaticFile } from './server/staticFiles.mjs'
 import { openDatabase } from './server/database.mjs'
 import { createGroupRepository } from './server/groupRepository.mjs'
+import { createGroupParticipantActions } from './server/groupParticipants.mjs'
 import {
   clearOwnerLoginAttempt,
   normalizeNickname,
@@ -22,7 +23,6 @@ import {
   mergeOwnerState,
   mergeTreasurerState,
   reconcileOwnerTreasurerAssignment,
-  rotateTreasurerKey,
   treasurerUpdateAllowed,
 } from './server/groupMerge.mjs'
 import {
@@ -35,7 +35,6 @@ import {
   normalizeState,
   parseState,
   participantExists,
-  participantIsActive,
   stateForRole,
   validGroupState,
 } from './server/groupState.mjs'
@@ -61,6 +60,18 @@ const {
   upsertGroup,
   upsertMemberNote,
 } = createGroupRepository(db)
+const {
+  leaveParticipant,
+  participantNicknamesUnique,
+  participantPasswordValidForProfileChange,
+  participantProfileChanged,
+  transferOwner,
+} = createGroupParticipantActions({
+  deleteParticipantPrivateData,
+  getParticipantAuth,
+  runTransaction,
+  upsertGroup,
+})
 
 function rowFromState(state) {
   return {
@@ -82,85 +93,6 @@ const {
   rowFromState,
   stateForRole,
 })
-
-function participantNicknamesUnique(state) {
-  const seen = new Set()
-  for (const participant of activeParticipants(state.participants)) {
-    const nicknameKey = normalizeNickname(participant.nickname ?? '')
-    if (!nicknameKey || seen.has(nicknameKey)) return false
-    seen.add(nicknameKey)
-  }
-  return true
-}
-
-function participantProfileChanged(existingState, nextState, actorParticipantId) {
-  if (!actorParticipantId) return false
-  const existingParticipant = existingState.participants.find((participant) => participant.id === actorParticipantId)
-  const nextParticipant = nextState.participants.find((participant) => participant.id === actorParticipantId)
-  if (!existingParticipant || !nextParticipant) return false
-  return (
-    normalizeNickname(existingParticipant.nickname) !== normalizeNickname(nextParticipant.nickname) ||
-    existingParticipant.color !== nextParticipant.color
-  )
-}
-
-function participantPasswordValidForProfileChange(shareId, existingState, actorParticipantId, password) {
-  const existingParticipant = existingState.participants.find((participant) => participant.id === actorParticipantId)
-  if (!participantIsActive(existingParticipant) || !validPassword(password)) return false
-  const authRow = getParticipantAuth(shareId, normalizeNickname(existingParticipant.nickname))
-  return Boolean(
-    authRow &&
-    authRow.participant_id === actorParticipantId &&
-    verifyPassword(password, authRow),
-  )
-}
-
-function removeParticipantFromState(state, participantId) {
-  const nextState = {
-    ...state,
-    participants: state.participants.map((participant) =>
-      participant.id === participantId
-        ? { ...participant, leftAt: new Date().toISOString(), removalType: 'left' }
-        : participant,
-    ),
-    availability: state.availability.filter((entry) => entry.participantId !== participantId),
-  }
-  if (participantId !== activeTreasurerParticipantId(state)) return nextState
-  return {
-    ...nextState,
-    treasurerParticipantId: undefined,
-    treasurerKey: rotateTreasurerKey(),
-  }
-}
-
-function leaveParticipant(shareId, state, participantId) {
-  const nextState = removeParticipantFromState(state, participantId)
-  db.exec('begin immediate')
-  try {
-    deleteParticipantPrivateData(shareId, [participantId])
-    upsertGroup(nextState)
-    db.exec('commit')
-    return nextState
-  } catch (error) {
-    db.exec('rollback')
-    throw error
-  }
-}
-
-function transferOwner(state, targetParticipantId) {
-  const activeTreasurerId = activeTreasurerParticipantId(state)
-  const ownerTransferTouchesTreasurer =
-    targetParticipantId === activeTreasurerId || state.ownerParticipantId === activeTreasurerId
-  const nextState = {
-    ...state,
-    ownerKey: `owner-${randomBytes(16).toString('hex')}`,
-    ownerParticipantId: targetParticipantId,
-    treasurerParticipantId: ownerTransferTouchesTreasurer ? undefined : state.treasurerParticipantId,
-    treasurerKey: ownerTransferTouchesTreasurer ? rotateTreasurerKey() : state.treasurerKey,
-  }
-  upsertGroup(nextState)
-  return nextState
-}
 
 async function handleApi(request, response) {
   const url = new URL(request.url, 'http://localhost')
