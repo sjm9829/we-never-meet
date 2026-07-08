@@ -2,8 +2,10 @@
 @import './styles/layout/base.css';
 @import './styles/base.css';
 @import './styles/schedule/base.css';
+@import './styles/ledger/summary.css';
 @import './styles/ledger/base.css';
 @import './styles/manage.css';
 @import './styles/responsive.css';
 @import './styles/ledger/responsive.css';
-@import './styles/schedule/polish.css';
+@import './styles/schedule/polish/base.css';
+@import './styles/schedule/polish/responsive.css';

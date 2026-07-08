@@ -18,6 +18,7 @@ import {
   type SyncStatus,
 } from './appState'
 import { buildCalendarCells, shiftMonth } from './lib/calendarUtils'
+import { buildLedgerTotals, buildParticipantStats } from './lib/appSelectors'
 import {
   hasSeenOwnerAccessNotice,
   loadInitialGroup,
@@ -147,19 +148,14 @@ function App() {
     saveMemberNote,
   } = useMemberNotes(group, sessionRole, participantId, setSyncStatus)
   const calendarCells = useMemo(() => buildCalendarCells(selectedMonth), [selectedMonth])
-  const monthlyAvailability = group.availability.filter((entry) => entry.date.startsWith(selectedMonth))
-  const duesTotal = group.dues.reduce((total, entry) => total + entry.amount, 0)
-  const incomeTotal = group.incomes.reduce((total, entry) => total + entry.amount, 0)
-  const ledgerIncomeTotal = duesTotal + incomeTotal
-  const expenseTotal = group.expenses.reduce((total, entry) => total + entry.amount, 0)
-  const balance = ledgerIncomeTotal - expenseTotal
-  const participantStats = activeParticipants.map((member) => ({
-    participant: member,
-    count: monthlyAvailability.filter((entry) => entry.participantId === member.id).length,
-    dues: group.dues
-      .filter((entry) => entry.participantId === member.id)
-      .reduce((total, entry) => total + entry.amount, 0),
-  }))
+  const { balance, duesTotal, expenseTotal, incomeTotal, ledgerIncomeTotal } = useMemo(
+    () => buildLedgerTotals(group),
+    [group],
+  )
+  const participantStats = useMemo(
+    () => buildParticipantStats(group, activeParticipants, selectedMonth),
+    [activeParticipants, group, selectedMonth],
+  )
   const {
     addBulkDues,
     addDue,
