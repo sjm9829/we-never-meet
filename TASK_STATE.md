@@ -64,7 +64,7 @@ Updated: 2026-07-08
 - All-name calendar chip verification passed locally and live in `.artifacts/all-names-calendar/` and `.artifacts/all-names-calendar-live/`.
 - Text search for prior real-name examples passed; remaining Korean personal-name hits are only operational docs addressing 정민님.
 - Manual SQLite backup smoke passed with `npm run server:backup`; generated backup passed `pragma integrity_check`.
-- Daily backup timer install passed; `we-never-meet-backup.timer` is enabled and active with next trigger at 2026-06-18 03:30 KST.
+- Daily backup timer install passed; `we-never-meet-backup.timer` is enabled and active. Verify the next scheduled run with `systemctl --user list-timers we-never-meet-backup.timer`.
 - Multi-room owner switch verification passed locally and live in `.artifacts/multi-owner-switch/`.
 - Realtime calendar update verification passed locally and live in `.artifacts/multi-owner-switch/`.
 - Visible switch-button verification passed locally and live in `.artifacts/switch-button/`.
@@ -103,6 +103,6 @@ Updated: 2026-07-08
 
 1. Keep using newly generated links for real rooms.
 2. Monitor `we-never-meet.service` logs if sync errors appear.
-3. No required refactor remains; handler tests, the first safe `App.tsx` extraction, and `groupPersistence.ts` fetch error helper cleanup are complete.
+3. Maintenance track: auth and HTTP utility tests are added; continue with appState tests only as a later maintenance slice.
 4. Treat relational DB migration as a separate approval-gated migration project.
-5. Start Phase 4 product work only after prioritizing read-only sharing and public-safe settlement requirements.
+5. Do not prioritize Phase 4 or new feature work in this maintenance loop.

@@ -11,7 +11,7 @@ data/we-never-meet.sqlite
 ```
 
 The browser talks to the same Node server through `/api/groups/:shareId`.
-`shareId` identifies the room, `memberKey` is the member access key, and `treasurerKey` is the organizer access key. Member access can update participants, availability, and the selected month; organizer-only fields such as special days, meetup records, dues, expenses, and room keys are protected by the API.
+`shareId` identifies the room, `memberKey` is the member access key, and `treasurerKey` is the organizer access key. Member access can update participants and availability; organizer-only fields such as special days, meetup records, dues, expenses, and room keys are protected by the API. Calendar month navigation and view-tab switching are local to each browser session and are not persisted as shared group state.
 
 ## Development
 
