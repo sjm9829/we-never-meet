@@ -1,5 +1,5 @@
-import { getKoreanHoliday } from './holidays'
-import type { CalendarCell } from './calendarUtils'
+import { getKoreanHoliday } from './lib/holidays'
+import type { CalendarCell } from './lib/calendarUtils'
 import type { GroupState, LedgerTab, MemberDueTarget, Participant, Role, SessionState, View } from './groupTypes'
 import { isActiveParticipant, today } from './views/viewUtils'
 

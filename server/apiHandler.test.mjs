@@ -3,7 +3,7 @@ import { createApiHandler } from './apiHandler.mjs'
 
 function makeDeps(overrides = {}) {
   const baseDeps = {
-    accessKeyFromRequest: vi.fn((request) => 'member-key'),
+    accessKeyFromRequest: vi.fn(() => 'member-key'),
     accessRoleFor: vi.fn(() => 'member'),
     activeParticipantExists: vi.fn(() => true),
     activeTreasurerParticipantId: vi.fn(() => undefined),
@@ -125,7 +125,7 @@ describe('createApiHandler', () => {
   it('GET /api/groups/:shareId with valid access returns stateForRole output', async () => {
     const mockState = { visible: true, role: 'member' }
     const deps = makeDeps({
-      stateForRole: vi.fn((state, role) => mockState),
+      stateForRole: vi.fn(() => mockState),
     })
     const handler = createApiHandler(deps)
 

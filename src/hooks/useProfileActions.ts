@@ -12,7 +12,7 @@ import {
   withDefaultGroupFields,
 } from '../appState'
 import { saveGroup } from '../localPersistence'
-import { clearGroupSession } from '../appSessionUtils'
+import { clearGroupSession } from '../lib/appSessionUtils'
 import type { GroupState, Participant, SessionState } from '../groupTypes'
 import { isActiveParticipant, normalizeNickname } from '../views/viewUtils'
 

@@ -17,7 +17,7 @@ import {
   withDefaultGroupFields,
   type SyncStatus,
 } from '../appState'
-import { clearGroupLocalAccess } from '../appSessionUtils'
+import { clearGroupLocalAccess } from '../lib/appSessionUtils'
 import { loadRouteSession, saveGroup, saveSession } from '../localPersistence'
 import type { GroupState, Participant, SessionState } from '../groupTypes'
 import type { HomeDraft, OwnerLoginDraft } from '../views/HomeScreen'

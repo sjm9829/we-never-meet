@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import {
   ownerLoginAttemptKey,
   ownerLoginLimited,
@@ -138,7 +138,7 @@ describe('verifyPassword', () => {
 
   it('returns false for hash length mismatch', () => {
     const salt = 'abcdef1234567890'
-    const { passwordHash } = hashPassword('password', salt)
+    hashPassword('password', salt)
     const authRow = { salt, password_hash: 'short' }
     expect(verifyPassword('password', authRow)).toBe(false)
   })

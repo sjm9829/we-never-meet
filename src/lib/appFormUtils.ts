@@ -1,4 +1,4 @@
-import type { ExpenseEntry, MeetupRecord } from './groupTypes'
+import type { ExpenseEntry, MeetupRecord } from '../groupTypes'
 
 export function resetLedgerForm(form: HTMLFormElement, keepContinuous: boolean, keepValues: Record<string, string>) {
   form.reset()

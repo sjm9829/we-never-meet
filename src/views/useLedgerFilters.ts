@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { meetupLabel } from '../calendarUtils'
+import { meetupLabel } from '../lib/calendarUtils'
 import type { GroupState, Participant } from '../groupTypes'
 import {
   buildLedgerBalanceSnapshots,
@@ -9,7 +9,7 @@ import {
   sortExpenseEntries,
   sortIncomeEntries,
   sortLedgerMeetupRecords,
-} from '../ledgerUtils'
+} from '../lib/ledgerUtils'
 import { sortMeetupsByRecentDate } from './viewUtils'
 import { matchesLedgerDate, matchesLedgerQuery, matchesLedgerText, sortIncomeLedgerRows } from './ledgerViewUtils'
 

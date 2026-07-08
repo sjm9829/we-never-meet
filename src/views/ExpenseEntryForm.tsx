@@ -1,6 +1,6 @@
 import { CheckCircle2, ReceiptText } from 'lucide-react'
 import type { FormEvent } from 'react'
-import { meetupLabel } from '../calendarUtils'
+import { meetupLabel } from '../lib/calendarUtils'
 import type { MeetupRecord, Participant } from '../groupTypes'
 
 export function ExpenseEntryForm({

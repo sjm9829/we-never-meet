@@ -10,7 +10,7 @@ import {
   sortIncomeEntries,
   sortLedgerMeetupRecords,
   summarizeExpenseSplit,
-} from './ledgerUtils'
+} from './lib/ledgerUtils'
 import type { ExpenseEntry, IncomeEntry, LedgerEntry, MeetupRecord, Participant } from './groupTypes'
 
 const participants: Participant[] = [

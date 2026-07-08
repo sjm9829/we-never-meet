@@ -1,7 +1,7 @@
 import { CalendarPlus, Crown, DoorOpen, LockKeyhole } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { DateNotes, MonthNavigator, MonthlyDateNotes } from '../components/calendarShared'
-import { calendarDayClass, weekdayToneClass, type CalendarCell } from '../calendarUtils'
+import { calendarDayClass, weekdayToneClass, type CalendarCell } from '../lib/calendarUtils'
 
 export type HomeDraft = {
   month: string

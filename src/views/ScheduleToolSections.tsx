@@ -1,7 +1,7 @@
 import { CalendarPlus, CheckCircle2, Pencil, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { formatSpecialDaySummary } from '../calendarUtils'
+import { formatSpecialDaySummary } from '../lib/calendarUtils'
 import type { GroupState } from '../groupTypes'
 import { MeetupEntryList } from './viewShared'
 import { sortMeetupsByRecentDate } from './viewUtils'

@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { MeetupRecord, SpecialDay } from '../groupTypes'
-import type { CalendarCell } from '../calendarUtils'
+import type { CalendarCell } from '../lib/calendarUtils'
 import {
   formatMonthLabel,
   formatShortDate,
@@ -8,7 +8,7 @@ import {
   meetupLabel,
   meetupsForDate,
   specialDaysForDate,
-} from '../calendarUtils'
+} from '../lib/calendarUtils'
 
 export function DateNotes({
   holidayName,

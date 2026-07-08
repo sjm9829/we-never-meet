@@ -1,7 +1,7 @@
 import { CheckCircle2, X } from 'lucide-react'
 import type { FormEvent } from 'react'
 import type { Participant } from '../groupTypes'
-import { buildMemberDueSummaries, buildMemberMonthlyDueMatrix } from '../ledgerUtils'
+import { buildMemberDueSummaries, buildMemberMonthlyDueMatrix } from '../lib/ledgerUtils'
 
 const krw = new Intl.NumberFormat('ko-KR', {
   style: 'currency',

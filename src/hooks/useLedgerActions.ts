@@ -6,9 +6,9 @@ import {
   newId,
   normalizeDueTargetAmount,
 } from '../appState'
-import { dueTargetFieldName, normalizeMeetupId, resetLedgerForm, updateExpenseEntry } from '../appFormUtils'
+import { dueTargetFieldName, normalizeMeetupId, resetLedgerForm, updateExpenseEntry } from '../lib/appFormUtils'
 import type { GroupState, MeetupRecord, Participant } from '../groupTypes'
-import { normalizeExpenseSplitParticipantIds } from '../ledgerUtils'
+import { normalizeExpenseSplitParticipantIds } from '../lib/ledgerUtils'
 import { today } from '../views/viewUtils'
 
 type PersistGroup = (group: GroupState, actorParticipantId?: string) => void

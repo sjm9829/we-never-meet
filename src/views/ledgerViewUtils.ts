@@ -1,5 +1,5 @@
 import type { IncomeEntry, LedgerEntry, Participant } from '../groupTypes'
-import type { buildLedgerBalanceSnapshots } from '../ledgerUtils'
+import type { buildLedgerBalanceSnapshots } from '../lib/ledgerUtils'
 import type { IncomeLedgerRow } from './IncomeLedgerEntryList'
 import { today } from './viewUtils'
 

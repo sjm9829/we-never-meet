@@ -3,7 +3,7 @@ import { createSocketUpgradeHandler } from './socketUpgradeHandler.mjs'
 
 function makeDeps(overrides = {}) {
   const baseDeps = {
-    consumeStreamToken: vi.fn((token, shareId) => ({ accessKey: 'member-key', participantId: 'p1' })),
+    consumeStreamToken: vi.fn(() => ({ accessKey: 'member-key', participantId: 'p1' })),
     getGroupRow: vi.fn(() => ({
       owner_key: 'owner-key',
       member_key: 'member-key',

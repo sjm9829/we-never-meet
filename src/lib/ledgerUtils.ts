@@ -1,4 +1,4 @@
-import type { ExpenseEntry, IncomeEntry, LedgerEntry, MemberDueTarget, MeetupRecord, Participant } from './groupTypes'
+import type { ExpenseEntry, IncomeEntry, LedgerEntry, MemberDueTarget, MeetupRecord, Participant } from '../groupTypes'
 
 const koreanCollator = new Intl.Collator('ko-KR', { numeric: true, sensitivity: 'base' })
 

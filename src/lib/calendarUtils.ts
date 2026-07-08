@@ -1,4 +1,4 @@
-import type { MeetupRecord, SpecialDay } from './groupTypes'
+import type { MeetupRecord, SpecialDay } from '../groupTypes'
 
 export type CalendarCell = {
   date: string

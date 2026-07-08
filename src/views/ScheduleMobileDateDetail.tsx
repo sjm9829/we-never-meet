@@ -1,4 +1,4 @@
-import type { CalendarCell } from '../calendarUtils'
+import type { CalendarCell } from '../lib/calendarUtils'
 import type { MeetupRecord, Participant, SpecialDay } from '../groupTypes'
 import { formatKoreanMonthDay } from './scheduleDateFormat'
 

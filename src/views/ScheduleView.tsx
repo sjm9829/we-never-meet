@@ -16,7 +16,7 @@ import {
   specialDaysForDate,
   weekdayToneClass,
   type CalendarCell,
-} from '../calendarUtils'
+} from '../lib/calendarUtils'
 import type { GroupState, MemberNote, MeetupRecord, Participant, SpecialDay } from '../groupTypes'
 import { MobileDateDetail } from './ScheduleMobileDateDetail'
 import { ScheduleToolSections } from './ScheduleToolSections'

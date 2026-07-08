@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { meetupLabel } from '../calendarUtils'
+import { meetupLabel } from '../lib/calendarUtils'
 import type { GroupState, LedgerTab, Participant } from '../groupTypes'
 import { MeetupEntryList, Metric } from './viewShared'
 import { useMobileLayout } from './viewUtils'

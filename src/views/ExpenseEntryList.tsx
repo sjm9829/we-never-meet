@@ -1,9 +1,9 @@
 import { CheckCircle2, Pencil, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { meetupLabel } from '../calendarUtils'
+import { meetupLabel } from '../lib/calendarUtils'
 import type { ExpenseEntry, MeetupRecord, Participant } from '../groupTypes'
-import { summarizeExpenseSplit } from '../ledgerUtils'
+import { summarizeExpenseSplit } from '../lib/ledgerUtils'
 import { sortMeetupsByRecentDate, useMobileLayout } from './viewUtils'
 
 const krw = new Intl.NumberFormat('ko-KR', {
