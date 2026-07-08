@@ -1,5 +1,5 @@
-import type { SyncStatus } from '../appState'
-import { syncStatusLabel } from '../appState'
+import type { SyncStatus } from '../../appState'
+import { syncStatusLabel } from '../../appState'
 
 export interface SyncPillProps {
   status: SyncStatus

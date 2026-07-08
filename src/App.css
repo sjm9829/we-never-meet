@@ -1,11 +1,11 @@
 @import './styles/base/preflight.css';
 @import './styles/layout/base.css';
-@import './styles/base.css';
+@import './styles/components/base.css';
 @import './styles/schedule/base.css';
 @import './styles/ledger/summary.css';
 @import './styles/ledger/base.css';
-@import './styles/manage.css';
-@import './styles/responsive.css';
+@import './styles/manage/base.css';
+@import './styles/layout/responsive.css';
 @import './styles/ledger/responsive.css';
 @import './styles/schedule/polish/base.css';
 @import './styles/schedule/polish/responsive.css';

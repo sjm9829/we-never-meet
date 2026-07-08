@@ -1,9 +1,9 @@
 import { ClipboardList, CalendarPlus, Settings, Copy, Crown, House, Menu } from 'lucide-react'
 import type { FormEvent } from 'react'
-import type { Participant } from '../groupTypes'
-import type { SyncStatus } from '../appState'
-import { copiedLabel } from '../appState'
-import { SyncPill } from './SyncPill'
+import type { Participant } from '../../groupTypes'
+import type { SyncStatus } from '../../appState'
+import { copiedLabel } from '../../appState'
+import { SyncPill } from '../chrome/SyncPill'
 
 export interface MobileHeaderMenuProps {
   open: boolean
