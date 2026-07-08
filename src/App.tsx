@@ -7,7 +7,6 @@ import {
   LogOut,
   PiggyBank,
   Settings,
-  ShieldAlert,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -75,6 +74,7 @@ import { SyncPill } from './components/SyncPill'
 import {
   ConfirmActionDialog,
   InvalidInviteScreen,
+  LeaveHomeConfirmDialog,
   LoadingInviteScreen,
   NavButton,
   OwnerAccessNotice,
@@ -812,29 +812,10 @@ function App() {
         />
       )}
       {leaveHomeConfirmOpen && (
-        <div className="dialog-backdrop" role="presentation">
-          <section
-            className="leave-home-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="leave-home-title"
-          >
-            <div className="dialog-warning-icon" aria-hidden="true">
-              <ShieldAlert size={24} />
-            </div>
-            <div>
-              <h3 id="leave-home-title">나갈까요?</h3>
-            </div>
-            <div className="leave-home-dialog-actions">
-              <button type="button" className="secondary-action" onClick={() => setLeaveHomeConfirmOpen(false)}>
-                머무르기
-              </button>
-              <button type="button" className="danger-action text-danger-action" onClick={confirmOwnerLoginHome}>
-                나가기
-              </button>
-            </div>
-          </section>
-        </div>
+        <LeaveHomeConfirmDialog
+          onCancel={() => setLeaveHomeConfirmOpen(false)}
+          onConfirm={confirmOwnerLoginHome}
+        />
       )}
 
       <aside className="sidebar">

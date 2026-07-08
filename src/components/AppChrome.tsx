@@ -149,6 +149,40 @@ export function LoadingInviteScreen() {
   )
 }
 
+export function LeaveHomeConfirmDialog({
+  onCancel,
+  onConfirm,
+}: {
+  onCancel: () => void
+  onConfirm: () => void
+}) {
+  return (
+    <div className="dialog-backdrop" role="presentation">
+      <section
+        className="leave-home-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="leave-home-title"
+      >
+        <div className="dialog-warning-icon" aria-hidden="true">
+          <ShieldAlert size={24} />
+        </div>
+        <div>
+          <h3 id="leave-home-title">나갈까요?</h3>
+        </div>
+        <div className="leave-home-dialog-actions">
+          <button type="button" className="secondary-action" onClick={onCancel}>
+            머무르기
+          </button>
+          <button type="button" className="danger-action text-danger-action" onClick={onConfirm}>
+            나가기
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 export function ParticipantEntryScreen({
   roleLabelText,
   groupName,
