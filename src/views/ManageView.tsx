@@ -15,7 +15,7 @@ import type { FormEvent } from 'react'
 import type { GroupState, Participant } from '../groupTypes'
 import { Metric } from './viewShared'
 import { groupCodeLabel, isActiveParticipant, useMobileLayout } from './viewUtils'
-import { useManageDrafts } from './useManageDrafts'
+import { useManageDrafts } from '../hooks/useManageDrafts'
 
 type ManageViewProps = {
   copied: string | null

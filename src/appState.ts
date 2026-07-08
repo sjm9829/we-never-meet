@@ -1,7 +1,6 @@
-import { getKoreanHoliday } from './lib/holidays'
-import type { CalendarCell } from './lib/calendarUtils'
+import { currentMonth } from './lib/calendarUtils'
 import type { GroupState, LedgerTab, MemberDueTarget, Participant, Role, SessionState, View } from './groupTypes'
-import { isActiveParticipant, today } from './views/viewUtils'
+import { isActiveParticipant } from './views/viewUtils'
 
 export type SyncStatus = 'local' | 'loading' | 'synced' | 'syncing' | 'error'
 
@@ -265,57 +264,4 @@ function normalizeDueTargets(targets: MemberDueTarget[] | undefined, participant
     const monthlyAmount = normalizeDueTargetAmount(target.monthlyAmount)
     return monthlyAmount > 0 ? [{ participantId: target.participantId, monthlyAmount }] : []
   })
-}
-
-export function buildCalendarCells(month: string): CalendarCell[] {
-  const [year, monthValue] = month.split('-').map(Number)
-  const firstDate = new Date(year, monthValue - 1, 1)
-  const lastDate = new Date(year, monthValue, 0)
-  const startDate = new Date(firstDate)
-  startDate.setDate(firstDate.getDate() - firstDate.getDay())
-  const endDate = new Date(lastDate)
-  endDate.setDate(lastDate.getDate() + (6 - lastDate.getDay()))
-
-  const cells: CalendarCell[] = []
-  for (const cursor = new Date(startDate); cursor <= endDate; cursor.setDate(cursor.getDate() + 1)) {
-    const date = formatDateKey(cursor)
-    cells.push({
-      date,
-      day: cursor.getDate(),
-      weekday: cursor.getDay(),
-      isCurrentMonth: cursor.getMonth() === monthValue - 1,
-      holidayName: getKoreanHoliday(date),
-    })
-  }
-
-  return cells
-}
-
-export function shiftMonth(month: string, offset: number) {
-  const [year, monthValue] = month.split('-').map(Number)
-  const next = new Date(year, monthValue - 1 + offset, 1)
-  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`
-}
-
-export function monthsBetween(startMonth: string, endMonth: string) {
-  if (!isMonth(startMonth) || !isMonth(endMonth)) return []
-  const [startYear, startMonthValue] = startMonth.split('-').map(Number)
-  const [endYear, endMonthValue] = endMonth.split('-').map(Number)
-  const startIndex = startYear * 12 + startMonthValue
-  const endIndex = endYear * 12 + endMonthValue
-  if (startIndex > endIndex || endIndex - startIndex > 36) return []
-
-  return Array.from({ length: endIndex - startIndex + 1 }, (_, index) => shiftMonth(startMonth, index))
-}
-
-function formatDateKey(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-}
-
-export function currentMonth() {
-  return today().slice(0, 7)
-}
-
-export function isMonth(value: string) {
-  return /^\d{4}-\d{2}$/.test(value)
 }

@@ -7,8 +7,8 @@ import {
   routeToHash,
   withDefaultGroupFields,
 } from '../appState'
-import { saveGroup } from '../localPersistence'
-import { isRemotePersistenceEnabled, loadRemoteGroup, subscribeRemoteGroup } from '../groupPersistence'
+import { saveGroup } from '../services/localPersistence'
+import { isRemotePersistenceEnabled, loadRemoteGroup, subscribeRemoteGroup } from '../services/groupPersistence'
 
 interface UseRemoteGroupSubscriptionProps {
   participantId: string | undefined

@@ -15,10 +15,9 @@ import {
   isRemotePersistenceEnabled,
   loadRemoteGroup,
   saveRemoteGroup,
-} from './groupPersistence'
+} from './services/groupPersistence'
 import {
   assetRefreshToken,
-  buildCalendarCells,
   buildGroupUrl,
   copiedLabel,
   isGroupRoute,
@@ -26,10 +25,10 @@ import {
   parseGroupRoute,
   roleLabel,
   routeAccessKey,
-  shiftMonth,
   withDefaultGroupFields,
   type SyncStatus,
 } from './appState'
+import { buildCalendarCells, shiftMonth } from './lib/calendarUtils'
 import {
   hasSeenOwnerAccessNotice,
   loadInitialGroup,
@@ -37,7 +36,7 @@ import {
   markOwnerAccessNoticeSeen,
   ownerAccessNoticeKey,
   saveGroup,
-} from './localPersistence'
+} from './services/localPersistence'
 import type { SessionState } from './groupTypes'
 import HomeScreen from './views/HomeScreen'
 import ScheduleView, { type MobileScheduleTool } from './views/ScheduleView'

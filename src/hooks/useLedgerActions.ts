@@ -1,12 +1,11 @@
 import type { FormEvent } from 'react'
 import {
-  isMonth,
   krw,
-  monthsBetween,
   newId,
   normalizeDueTargetAmount,
 } from '../appState'
 import { dueTargetFieldName, normalizeMeetupId, resetLedgerForm, updateExpenseEntry } from '../lib/appFormUtils'
+import { isMonth, monthsBetween } from '../lib/calendarUtils'
 import type { GroupState, MeetupRecord, Participant } from '../groupTypes'
 import { normalizeExpenseSplitParticipantIds } from '../lib/ledgerUtils'
 import { today } from '../views/viewUtils'

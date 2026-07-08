@@ -6,9 +6,8 @@ import {
   resetRemoteParticipantPassword,
   rotateRemoteOwnerLink,
   transferRemoteOwner,
-} from '../groupPersistence'
+} from '../services/groupPersistence'
 import {
-  currentMonth,
   newId,
   palette,
   routeToHash,
@@ -16,7 +15,8 @@ import {
   withDefaultGroupFields,
   type SyncStatus,
 } from '../appState'
-import { markOwnerAccessNoticeSeen, ownerAccessNoticeKey, saveGroup, saveSession } from '../localPersistence'
+import { currentMonth } from '../lib/calendarUtils'
+import { markOwnerAccessNoticeSeen, ownerAccessNoticeKey, saveGroup, saveSession } from '../services/localPersistence'
 import type { GroupState, Participant, SessionState } from '../groupTypes'
 import { isActiveParticipant, normalizeNickname } from '../views/viewUtils'
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { parseGroupRoute, type SyncStatus } from '../appState'
-import { accessKeyFor, isRemotePersistenceEnabled, loadRemoteMemberNotes, saveRemoteMemberNote } from '../groupPersistence'
+import { accessKeyFor, isRemotePersistenceEnabled, loadRemoteMemberNotes, saveRemoteMemberNote } from '../services/groupPersistence'
 import type { GroupState, MemberNote, SessionState } from '../groupTypes'
 
 export function useMemberNotes(

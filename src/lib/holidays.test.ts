@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getKoreanHoliday, koreanHolidays2026 } from './lib/holidays'
+import { getKoreanHoliday, koreanHolidays2026 } from './holidays'
 
 describe('koreanHolidays2026', () => {
   it('contains the official 2026 holiday dates used by the calendar', () => {

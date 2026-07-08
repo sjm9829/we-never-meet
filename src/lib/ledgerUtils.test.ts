@@ -10,8 +10,8 @@ import {
   sortIncomeEntries,
   sortLedgerMeetupRecords,
   summarizeExpenseSplit,
-} from './lib/ledgerUtils'
-import type { ExpenseEntry, IncomeEntry, LedgerEntry, MeetupRecord, Participant } from './groupTypes'
+} from './ledgerUtils'
+import type { ExpenseEntry, IncomeEntry, LedgerEntry, MeetupRecord, Participant } from '../groupTypes'
 
 const participants: Participant[] = [
   { id: 'owner', nickname: '정민쓰', color: '#a9c7e8' },

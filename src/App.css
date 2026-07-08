@@ -1,7 +1,7 @@
 @import './styles/base.css';
-@import './styles/schedule.css';
-@import './styles/ledger.css';
+@import './styles/schedule/base.css';
+@import './styles/ledger/base.css';
 @import './styles/manage.css';
 @import './styles/responsive.css';
-@import './styles/ledger-responsive.css';
-@import './styles/schedule-polish.css';
+@import './styles/ledger/responsive.css';
+@import './styles/schedule/polish.css';

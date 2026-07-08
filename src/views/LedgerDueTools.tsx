@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import type { Participant } from '../groupTypes'
 import { currentMonth } from './ledgerViewUtils'
-import type { DueLedgerFilters } from './useLedgerFilters'
+import type { DueLedgerFilters } from '../hooks/useLedgerFilters'
 import { participantLabel } from './viewUtils'
 
 type DueToolPanel = 'bulk' | 'income' | 'filters' | null

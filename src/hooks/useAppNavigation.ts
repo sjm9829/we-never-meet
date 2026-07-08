@@ -1,7 +1,8 @@
 import { useCallback } from 'react'
 import type { LedgerTab, SessionState, View } from '../groupTypes'
-import { isMonth, routeToHash } from '../appState'
-import { loadInitialGroup, saveSession } from '../localPersistence'
+import { routeToHash } from '../appState'
+import { isMonth } from '../lib/calendarUtils'
+import { loadInitialGroup, saveSession } from '../services/localPersistence'
 import type { MobileScheduleTool } from '../views/ScheduleView'
 
 interface UseAppNavigationProps {

@@ -1,4 +1,4 @@
-import type { GroupState, MemberNote, Role } from './groupTypes'
+import type { GroupState, MemberNote, Role } from '../groupTypes'
 
 async function assertOkResponse(response: Response) {
   if (!response.ok) throw new Error(await response.text())

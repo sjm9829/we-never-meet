@@ -18,7 +18,7 @@ import { ExpenseEntryList } from './ExpenseEntryList'
 import { ExpenseEntryForm } from './ExpenseEntryForm'
 import { IncomeLedgerEntryList } from './IncomeLedgerEntryList'
 import { LedgerTabButton } from './LedgerTabButton'
-import { useLedgerFilters } from './useLedgerFilters'
+import { useLedgerFilters } from '../hooks/useLedgerFilters'
 
 type LedgerTabDefinition = {
   id: LedgerTab

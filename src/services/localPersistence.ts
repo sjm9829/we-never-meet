@@ -3,8 +3,8 @@ import {
   parseGroupRoute,
   routeFromHash,
   withDefaultGroupFields,
-} from './appState'
-import type { GroupState, SessionState } from './groupTypes'
+} from '../appState'
+import type { GroupState, SessionState } from '../groupTypes'
 
 export const storageKey = 'muhan-refill-pot-local-v1'
 export const groupsStorageKey = 'we-never-meet-groups-v1'

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { participantPasswordErrorLabel } from '../groupPersistence'
+import { participantPasswordErrorLabel } from '../services/groupPersistence'
 import type { GroupState, Participant } from '../groupTypes'
-import { isActiveParticipant, normalizeNickname } from './viewUtils'
+import { isActiveParticipant, normalizeNickname } from '../views/viewUtils'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 type ResetStatus = 'saved' | 'saving' | 'error' | undefined

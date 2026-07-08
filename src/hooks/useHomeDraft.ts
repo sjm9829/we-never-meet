@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { currentMonth, isMonth, shiftMonth } from '../appState'
+import { currentMonth, isMonth, shiftMonth } from '../lib/calendarUtils'
 import type { HomeDraft } from '../views/HomeScreen'
 
 export function useHomeDraft() {

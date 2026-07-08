@@ -3,12 +3,12 @@ import {
   accessKeyFor,
   isRemotePersistenceEnabled,
   saveRemoteGroup,
-} from '../groupPersistence'
+} from '../services/groupPersistence'
 import {
   routeToHash,
   withDefaultGroupFields,
 } from '../appState'
-import { saveGroup } from '../localPersistence'
+import { saveGroup } from '../services/localPersistence'
 import type { GroupState, SessionState } from '../groupTypes'
 
 export function useGroupPersistenceActions(

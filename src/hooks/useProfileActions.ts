@@ -5,13 +5,13 @@ import {
   leaveRemoteGroup,
   participantPasswordErrorLabel,
   saveRemoteGroup,
-} from '../groupPersistence'
+} from '../services/groupPersistence'
 import {
-  currentMonth,
   routeToHash,
   withDefaultGroupFields,
 } from '../appState'
-import { saveGroup } from '../localPersistence'
+import { currentMonth } from '../lib/calendarUtils'
+import { saveGroup } from '../services/localPersistence'
 import { clearGroupSession } from '../lib/appSessionUtils'
 import type { GroupState, Participant, SessionState } from '../groupTypes'
 import { isActiveParticipant, normalizeNickname } from '../views/viewUtils'

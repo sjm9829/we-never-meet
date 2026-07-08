@@ -5,7 +5,7 @@ import {
   ownerAccessNoticePrefix,
   sessionKey,
   storageKey,
-} from '../localPersistence'
+} from '../services/localPersistence'
 
 export function clearGroupSession(shareId: string) {
   window.localStorage.removeItem(`${groupSessionPrefix}${shareId}`)

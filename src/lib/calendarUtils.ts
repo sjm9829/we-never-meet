@@ -1,4 +1,5 @@
 import type { MeetupRecord, SpecialDay } from '../groupTypes'
+import { getKoreanHoliday } from './holidays'
 
 export type CalendarCell = {
   date: string
@@ -66,4 +67,57 @@ export function formatMonthLabel(month: string) {
 export function formatShortDate(date: string) {
   const [, month, day] = date.split('-')
   return `${Number(month)}/${Number(day)}`
+}
+
+export function buildCalendarCells(month: string): CalendarCell[] {
+  const [year, monthValue] = month.split('-').map(Number)
+  const firstDate = new Date(year, monthValue - 1, 1)
+  const lastDate = new Date(year, monthValue, 0)
+  const startDate = new Date(firstDate)
+  startDate.setDate(firstDate.getDate() - firstDate.getDay())
+  const endDate = new Date(lastDate)
+  endDate.setDate(lastDate.getDate() + (6 - lastDate.getDay()))
+
+  const cells: CalendarCell[] = []
+  for (const cursor = new Date(startDate); cursor <= endDate; cursor.setDate(cursor.getDate() + 1)) {
+    const date = formatDateKey(cursor)
+    cells.push({
+      date,
+      day: cursor.getDate(),
+      weekday: cursor.getDay(),
+      isCurrentMonth: cursor.getMonth() === monthValue - 1,
+      holidayName: getKoreanHoliday(date),
+    })
+  }
+
+  return cells
+}
+
+export function shiftMonth(month: string, offset: number) {
+  const [year, monthValue] = month.split('-').map(Number)
+  const next = new Date(year, monthValue - 1 + offset, 1)
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`
+}
+
+export function monthsBetween(startMonth: string, endMonth: string) {
+  if (!isMonth(startMonth) || !isMonth(endMonth)) return []
+  const [startYear, startMonthValue] = startMonth.split('-').map(Number)
+  const [endYear, endMonthValue] = endMonth.split('-').map(Number)
+  const startIndex = startYear * 12 + startMonthValue
+  const endIndex = endYear * 12 + endMonthValue
+  if (startIndex > endIndex || endIndex - startIndex > 36) return []
+
+  return Array.from({ length: endIndex - startIndex + 1 }, (_, index) => shiftMonth(startMonth, index))
+}
+
+function formatDateKey(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+export function currentMonth() {
+  return new Date().toISOString().slice(0, 7)
+}
+
+export function isMonth(value: string) {
+  return /^\d{4}-\d{2}$/.test(value)
 }

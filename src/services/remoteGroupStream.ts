@@ -1,4 +1,4 @@
-import type { GroupState } from './groupTypes'
+import type { GroupState } from '../groupTypes'
 
 type StreamPayload = {
   event?: string
