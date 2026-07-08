@@ -2,7 +2,7 @@ import { BanknoteArrowDown, CheckCircle2, ClipboardList, Settings } from 'lucide
 import { useState } from 'react'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import type { Participant } from '../groupTypes'
-import { currentMonth } from './ledgerViewUtils'
+import { currentMonth } from '../lib/calendarUtils'
 import type { DueLedgerFilters } from '../hooks/useLedgerFilters'
 import { participantLabel } from './viewUtils'
 

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { newId } from '../appState'
 import type { GroupState } from '../groupTypes'
-import type { SpecialDayDraft } from '../views/ScheduleView'
+import type { SpecialDayDraft } from '../types/ui'
 
 const emptySpecialDayDraft: SpecialDayDraft = {
   date: '',

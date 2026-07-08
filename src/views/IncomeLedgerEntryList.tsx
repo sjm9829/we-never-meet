@@ -1,7 +1,8 @@
 import { CheckCircle2, Pencil, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import type { IncomeEntry, LedgerEntry, Participant } from '../groupTypes'
+import type { Participant } from '../groupTypes'
+import type { IncomeLedgerRow } from '../types/ui'
 import { participantLabel, useMobileLayout } from './viewUtils'
 
 const krw = new Intl.NumberFormat('ko-KR', {
@@ -9,10 +10,6 @@ const krw = new Intl.NumberFormat('ko-KR', {
   currency: 'KRW',
   maximumFractionDigits: 0,
 })
-
-export type IncomeLedgerRow =
-  | { type: 'due'; entry: LedgerEntry; order: number; balanceAfter: number }
-  | { type: 'income'; entry: IncomeEntry; order: number; balanceAfter: number }
 
 function EntryAmount({ amount, balanceAfter }: { amount: number; balanceAfter: number }) {
   return (

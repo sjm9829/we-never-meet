@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { currentMonth, isMonth, shiftMonth } from '../lib/calendarUtils'
-import type { HomeDraft } from '../views/HomeScreen'
+import type { HomeDraft } from '../types/ui'
 
 export function useHomeDraft() {
   const [homeDraft, setHomeDraft] = useState<HomeDraft>({

@@ -8,7 +8,7 @@ import { dueTargetFieldName, normalizeMeetupId, resetLedgerForm, updateExpenseEn
 import { isMonth, monthsBetween } from '../lib/calendarUtils'
 import type { GroupState, MeetupRecord, Participant } from '../groupTypes'
 import { normalizeExpenseSplitParticipantIds } from '../lib/ledgerUtils'
-import { today } from '../views/viewUtils'
+import { today } from '../lib/calendarUtils'
 
 type PersistGroup = (group: GroupState, actorParticipantId?: string) => void
 type RequestDeleteConfirmation = (label: string, onConfirm: () => void) => void

@@ -1,0 +1,172 @@
+.landing-shell,
+.app-shell {
+  --asset-refresh-token: 202606061430;
+  min-height: 100svh;
+  background: var(--surface);
+}
+
+.landing-shell {
+  display: grid;
+  place-items: center;
+  padding: 28px;
+}
+
+.landing-panel {
+  width: min(920px, 100%);
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.landing-panel.narrow {
+  width: min(520px, 100%);
+}
+
+.landing-panel h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 42px;
+  letter-spacing: 0;
+}
+
+.landing-panel p {
+  max-width: 720px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.form-error {
+  margin: 10px 0 0;
+  color: #9b3f21;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.link-grid,
+.landing-actions,
+.nickname-form,
+.record-form,
+.ledger-form,
+.manage-form,
+.settings-list,
+.member-note-list {
+  display: grid;
+  gap: 10px;
+}
+
+.link-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 22px;
+}
+
+.link-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfa;
+}
+
+.link-card span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.link-card code {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.link-card button,
+.secondary-action,
+.primary-action,
+.nav-button,
+.link-panel button,
+.tab,
+.danger-action {
+  font: inherit;
+  cursor: pointer;
+}
+
+a.primary-action {
+  text-decoration: none;
+}
+
+.link-card button,
+.secondary-action {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.landing-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 18px;
+}
+
+.home-create-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  max-width: 640px;
+  margin-top: 24px;
+}
+
+.home-create-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.home-create-panel .home-create-form {
+  grid-template-columns: 1fr;
+  margin-top: 4px;
+}
+
+.owner-login-panel .home-create-form {
+  grid-template-columns: 1fr;
+  margin-top: 4px;
+}
+
+.owner-login-panel summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.owner-login-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.home-app .identity-card > span {
+  background: #cbd6d1;
+}
+
+.home-note {
+  max-width: 640px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfa;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.nickname-form {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 120px;
+  margin-top: 18px;
+}

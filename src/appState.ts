@@ -1,6 +1,6 @@
 import { currentMonth } from './lib/calendarUtils'
 import type { GroupState, LedgerTab, MemberDueTarget, Participant, Role, SessionState, View } from './groupTypes'
-import { isActiveParticipant } from './views/viewUtils'
+import { isActiveParticipant } from './lib/participantUtils'
 
 export type SyncStatus = 'local' | 'loading' | 'synced' | 'syncing' | 'error'
 

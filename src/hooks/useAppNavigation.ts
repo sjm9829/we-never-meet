@@ -3,7 +3,7 @@ import type { LedgerTab, SessionState, View } from '../groupTypes'
 import { routeToHash } from '../appState'
 import { isMonth } from '../lib/calendarUtils'
 import { loadInitialGroup, saveSession } from '../services/localPersistence'
-import type { MobileScheduleTool } from '../views/ScheduleView'
+import type { MobileScheduleTool } from '../types/ui'
 
 interface UseAppNavigationProps {
   group: ReturnType<typeof loadInitialGroup>

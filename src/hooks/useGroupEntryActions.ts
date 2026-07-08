@@ -20,7 +20,7 @@ import { currentMonth } from '../lib/calendarUtils'
 import { clearGroupLocalAccess } from '../lib/appSessionUtils'
 import { loadRouteSession, saveGroup, saveSession } from '../services/localPersistence'
 import type { GroupState, Participant, SessionState } from '../groupTypes'
-import type { HomeDraft, OwnerLoginDraft } from '../views/HomeScreen'
+import type { HomeDraft, OwnerLoginDraft } from '../types/ui'
 
 export function useGroupEntryActions({
   activeParticipants,

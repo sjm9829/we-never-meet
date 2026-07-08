@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { participantPasswordErrorLabel } from '../services/groupPersistence'
 import type { GroupState, Participant } from '../groupTypes'
-import { isActiveParticipant, normalizeNickname } from '../views/viewUtils'
+import { isActiveParticipant, normalizeNickname } from '../lib/participantUtils'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 type ResetStatus = 'saved' | 'saving' | 'error' | undefined

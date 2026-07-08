@@ -1,13 +1,3 @@
-import {
-  CalendarCheck,
-  ClipboardList,
-  Copy,
-  Crown,
-  House,
-  LogOut,
-  PiggyBank,
-  Settings,
-} from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import {
@@ -19,7 +9,6 @@ import {
 import {
   assetRefreshToken,
   buildGroupUrl,
-  copiedLabel,
   isGroupRoute,
   isInviteRoute,
   parseGroupRoute,
@@ -39,9 +28,10 @@ import {
 } from './services/localPersistence'
 import type { SessionState } from './groupTypes'
 import HomeScreen from './views/HomeScreen'
-import ScheduleView, { type MobileScheduleTool } from './views/ScheduleView'
+import ScheduleView from './views/ScheduleView'
 import ManageView from './views/ManageView'
 import LedgerView from './views/LedgerView'
+import type { MobileScheduleTool } from './types/ui'
 import { useHashRouteVersion } from './hooks/useHashRouteVersion'
 import { useRemoteGroupSubscription } from './hooks/useRemoteGroupSubscription'
 import { useGroupPersistenceActions } from './hooks/useGroupPersistenceActions'
@@ -59,18 +49,16 @@ import {
   activeTreasurerParticipant,
   groupCodeLabel,
   isActiveParticipant,
-} from './views/viewUtils'
-import { MobileHeaderMenu } from './components/MobileHeaderMenu'
-import { SyncPill } from './components/SyncPill'
+} from './lib/participantUtils'
 import {
   ConfirmActionDialog,
   InvalidInviteScreen,
   LeaveHomeConfirmDialog,
   LoadingInviteScreen,
-  NavButton,
   OwnerAccessNotice,
   ParticipantEntryScreen,
 } from './components/AppChrome'
+import { AppLayout } from './components/layout/AppLayout'
 
 function App() {
   void assetRefreshToken
@@ -456,255 +444,70 @@ function App() {
   }`
 
   return (
-    <main className="app-shell">
-      {ownerAccessNoticeOpen && (
-        <OwnerAccessNotice
-          copied={copied}
-          onClose={() => {
-            markOwnerAccessNoticeSeen(group)
-            setDismissedOwnerAccessNoticeKey(currentOwnerAccessNoticeKey)
-          }}
-          onCopyGroupCode={() => copyLink('groupCode', groupCodeLabel(group.shareId))}
-          onCopyOwnerLink={() => copyLink('owner', ownerUrl)}
-        />
-      )}
-      {pendingConfirmation && (
-        <ConfirmActionDialog
-          title={pendingConfirmation.title}
-          message={pendingConfirmation.message}
-          confirmLabel={pendingConfirmation.confirmLabel}
-          onCancel={() => setPendingConfirmation(null)}
-          onConfirm={confirmPendingAction}
-        />
-      )}
-      {leaveHomeConfirmOpen && (
-        <LeaveHomeConfirmDialog
-          onCancel={() => setLeaveHomeConfirmOpen(false)}
-          onConfirm={confirmOwnerLoginHome}
-        />
-      )}
-
-      <aside className="sidebar">
-        <div className="app-header-inner">
-          <button type="button" className="brand app-brand-home" aria-label="달력으로 이동" onClick={() => changeView('schedule')}>
-            <div className="brand-mark">W</div>
-            <div className="brand-copy">
-              <strong className="brand-name">We Never Meet</strong>
-              <div className="brand-title-row">
-                <h1>{group.name}</h1>
-                <SyncPill status={syncStatus} className="desktop-header-sync" />
-              </div>
-            </div>
-          </button>
-
-          <MobileHeaderMenu
-            open={mobileMenuOpen}
-            onOpenChange={setMobileMenuOpen}
-            participant={participant}
-            displayRoleLabel={displayRoleLabel}
-            syncStatus={syncStatus}
-            isOwner={isOwner}
-            canManageLedger={canManageLedger}
-            canCopyMemberLink={canCopyMemberLink}
-            memberUrl={memberUrl}
-            ownerUrl={ownerUrl}
-            copied={copied}
-            profileError={profileError}
-            changeView={changeView}
-            openMobileScheduleTool={openMobileScheduleToolHook}
-            renameSelf={renameSelf}
-            setProfileError={setProfileError}
-            copyLink={copyLink}
-            openOwnerLoginHome={openOwnerLoginHome}
-          />
-
-          <div className="header-tools">
-            <div className="header-profile-group">
-              <section className="identity-card header-identity">
-                <span style={{ background: participant.color }} aria-hidden="true" />
-                <strong>{participant.nickname}</strong>
-                <small>{displayRoleLabel}</small>
-              </section>
-
-              <details
-                className="profile-menu"
-                open={profileMenuOpen}
-                onToggle={(event) => {
-                  const isOpen = event.currentTarget.open
-                  setProfileMenuOpen(isOpen)
-                  if (isOpen) setLinkMenuOpen(false)
-                }}
-              >
-                <summary>
-                  <Settings size={16} />
-                  내 정보
-                </summary>
-                <div className="profile-menu-stack">
-                  <form className="profile-menu-popover" onSubmit={renameSelf}>
-                    <label>
-                      닉네임
-                      <input
-                        key={participant.id}
-                        name="nickname"
-                        defaultValue={participant.nickname}
-                        maxLength={20}
-                        onChange={() => setProfileError(null)}
-                      />
-                    </label>
-                    <label>
-                      현재 비밀번호
-                      <input
-                        name="password"
-                        type="password"
-                        placeholder="닉네임 비밀번호"
-                        onChange={() => setProfileError(null)}
-                      />
-                    </label>
-                    <button type="submit" className="primary-action">
-                      저장
-                    </button>
-                    {profileError && <small className="form-error">{profileError}</small>}
-                  </form>
-                  {!isOwner && (
-                    <div className="profile-menu-danger">
-                      <label>
-                        현재 비밀번호
-                        <input
-                          type="password"
-                          placeholder="닉네임 비밀번호"
-                          value={leavePassword}
-                          onChange={(event) => {
-                            setLeavePassword(event.currentTarget.value)
-                            setLeaveError(null)
-                          }}
-                        />
-                      </label>
-                      <button type="button" className="danger-action text-danger-action" onClick={leaveGroup}>
-                        <LogOut size={15} />
-                        모임 탈퇴
-                      </button>
-                      {leaveError && <small className="form-error">{leaveError}</small>}
-                      <small>내 출석과 개인 메모는 삭제되고, 회비 납부 기록은 보존됩니다.</small>
-                    </div>
-                  )}
-                </div>
-              </details>
-            </div>
-
-            <div className="header-action-group">
-              {(canCopyMemberLink || isOwner) && (
-                <details
-                  className="link-menu"
-                  open={linkMenuOpen}
-                  onToggle={(event) => {
-                    const isOpen = event.currentTarget.open
-                    setLinkMenuOpen(isOpen)
-                    if (isOpen) setProfileMenuOpen(false)
-                  }}
-                >
-                  <summary>
-                    <ClipboardList size={16} />
-                    입장 링크
-                  </summary>
-                  <div className="link-menu-popover">
-                    {canCopyMemberLink && (
-                      <button type="button" onClick={() => copyLink('member', memberUrl)}>
-                        <Copy size={15} />
-                        멤버 링크 복사
-                      </button>
-                    )}
-                    {isOwner && (
-                      <button type="button" onClick={() => copyLink('owner', ownerUrl)}>
-                        <Crown size={15} />
-                        모임장 링크 복사
-                      </button>
-                    )}
-                    {copied && <small>{copiedLabel(copied)} 복사됨</small>}
-                  </div>
-                </details>
-              )}
-              <button type="button" className="header-home-action" onClick={openOwnerLoginHome}>
-                <House size={16} />
-                처음 화면으로
-              </button>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      <nav className="mobile-primary-nav" aria-label="주요 기능">
-        <button
-          type="button"
-          className={session.view === 'schedule' ? 'active' : undefined}
-          aria-current={session.view === 'schedule' ? 'page' : undefined}
-          onClick={() => changeView('schedule')}
-        >
-          <CalendarCheck size={18} />
-          <span>달력</span>
-        </button>
-        <button
-          type="button"
-          className={session.view === 'ledger' ? 'active' : undefined}
-          aria-current={session.view === 'ledger' ? 'page' : undefined}
-          onClick={() => changeView('ledger')}
-        >
-          <PiggyBank size={18} />
-          <span>회비장</span>
-        </button>
-      </nav>
-
-      <section className={workspaceClassName}>
-        <header className="topbar">
-          <nav className="view-tabs" aria-label="앱 화면">
-            <NavButton
-              id="view-tab-schedule"
-              controls="view-panel-schedule"
-              active={session.view === 'schedule'}
-              icon={<CalendarCheck size={17} />}
-              label="달력"
-              onClick={() => changeView('schedule')}
+    <AppLayout
+      canCopyMemberLink={canCopyMemberLink}
+      canManageLedger={canManageLedger}
+      changeView={changeView}
+      copied={copied}
+      copyLink={copyLink}
+      dialogSlot={
+        <>
+          {ownerAccessNoticeOpen && (
+            <OwnerAccessNotice
+              copied={copied}
+              onClose={() => {
+                markOwnerAccessNoticeSeen(group)
+                setDismissedOwnerAccessNoticeKey(currentOwnerAccessNoticeKey)
+              }}
+              onCopyGroupCode={() => copyLink('groupCode', groupCodeLabel(group.shareId))}
+              onCopyOwnerLink={() => copyLink('owner', ownerUrl)}
             />
-            <NavButton
-              id="view-tab-ledger"
-              controls="view-panel-ledger"
-              active={session.view === 'ledger'}
-              icon={<PiggyBank size={17} />}
-              label="회비장"
-              onClick={() => changeView('ledger')}
+          )}
+          {pendingConfirmation && (
+            <ConfirmActionDialog
+              title={pendingConfirmation.title}
+              message={pendingConfirmation.message}
+              confirmLabel={pendingConfirmation.confirmLabel}
+              onCancel={() => setPendingConfirmation(null)}
+              onConfirm={confirmPendingAction}
             />
-            {isOwner && (
-              <NavButton
-                id="view-tab-manage"
-                controls="view-panel-manage"
-                active={session.view === 'manage'}
-                icon={<Settings size={17} />}
-                label="모임 관리"
-                onClick={() => changeView('manage')}
-              />
-            )}
-          </nav>
-        </header>
-
-        <div
-          id={
-            session.view === 'schedule'
-              ? 'view-panel-schedule'
-              : session.view === 'manage'
-                ? 'view-panel-manage'
-                : 'view-panel-ledger'
-          }
-          className="view-panel"
-          role="tabpanel"
-          aria-labelledby={
-            session.view === 'schedule'
-              ? 'view-tab-schedule'
-              : session.view === 'manage'
-                ? 'view-tab-manage'
-                : 'view-tab-ledger'
-          }
-        >
-          {session.view === 'schedule' ? (
-            <ScheduleView
+          )}
+          {leaveHomeConfirmOpen && (
+            <LeaveHomeConfirmDialog
+              onCancel={() => setLeaveHomeConfirmOpen(false)}
+              onConfirm={confirmOwnerLoginHome}
+            />
+          )}
+        </>
+      }
+      displayRoleLabel={displayRoleLabel}
+      groupName={group.name}
+      isOwner={isOwner}
+      leaveError={leaveError}
+      leaveGroup={leaveGroup}
+      leavePassword={leavePassword}
+      linkMenuOpen={linkMenuOpen}
+      memberUrl={memberUrl}
+      mobileMenuOpen={mobileMenuOpen}
+      onOpenOwnerLoginHome={openOwnerLoginHome}
+      openMobileScheduleTool={openMobileScheduleToolHook}
+      ownerUrl={ownerUrl}
+      participant={participant}
+      profileError={profileError}
+      profileMenuOpen={profileMenuOpen}
+      renameSelf={renameSelf}
+      sessionView={session.view}
+      setLeaveError={setLeaveError}
+      setLeavePassword={setLeavePassword}
+      setLinkMenuOpen={setLinkMenuOpen}
+      setMobileMenuOpen={setMobileMenuOpen}
+      setProfileError={setProfileError}
+      setProfileMenuOpen={setProfileMenuOpen}
+      syncStatus={syncStatus}
+      workspaceClassName={workspaceClassName}
+    >
+      {session.view === 'schedule' ? (
+        <ScheduleView
               group={group}
               calendarCells={calendarCells}
               month={selectedMonth}
@@ -779,9 +582,7 @@ function App() {
               treasurerParticipant={treasurerParticipant}
             />
           )}
-        </div>
-      </section>
-    </main>
+    </AppLayout>
   )
 }
 

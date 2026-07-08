@@ -2,19 +2,7 @@ import { CalendarPlus, Crown, DoorOpen, LockKeyhole } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { DateNotes, MonthNavigator, MonthlyDateNotes } from '../components/calendarShared'
 import { calendarDayClass, weekdayToneClass, type CalendarCell } from '../lib/calendarUtils'
-
-export type HomeDraft = {
-  month: string
-  nickname: string
-  password: string
-  availability: string[]
-}
-
-export type OwnerLoginDraft = {
-  groupCode: string
-  nickname: string
-  password: string
-}
+import type { HomeDraft, OwnerLoginDraft } from '../types/ui'
 
 function HomeScreen({
   draft,

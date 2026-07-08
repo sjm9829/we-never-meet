@@ -115,9 +115,13 @@ function formatDateKey(date: Date) {
 }
 
 export function currentMonth() {
-  return new Date().toISOString().slice(0, 7)
+  return today().slice(0, 7)
 }
 
 export function isMonth(value: string) {
   return /^\d{4}-\d{2}$/.test(value)
+}
+
+export function today() {
+  return new Date().toISOString().slice(0, 10)
 }

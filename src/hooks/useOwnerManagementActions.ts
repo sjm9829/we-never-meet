@@ -18,7 +18,7 @@ import {
 import { currentMonth } from '../lib/calendarUtils'
 import { markOwnerAccessNoticeSeen, ownerAccessNoticeKey, saveGroup, saveSession } from '../services/localPersistence'
 import type { GroupState, Participant, SessionState } from '../groupTypes'
-import { isActiveParticipant, normalizeNickname } from '../views/viewUtils'
+import { isActiveParticipant, normalizeNickname } from '../lib/participantUtils'
 
 export type PendingConfirmation = {
   title: string

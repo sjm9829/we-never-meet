@@ -10,8 +10,8 @@ import {
   sortIncomeEntries,
   sortLedgerMeetupRecords,
 } from '../lib/ledgerUtils'
-import { matchesLedgerDate, matchesLedgerQuery, matchesLedgerText, sortIncomeLedgerRows } from '../views/ledgerViewUtils'
-import { sortMeetupsByRecentDate } from '../views/viewUtils'
+import { sortMeetupsByRecentDate } from '../lib/participantUtils'
+import { matchesLedgerDate, matchesLedgerQuery, matchesLedgerText, sortIncomeLedgerRows } from '../lib/ledgerFilters'
 
 export type DueLedgerFilters = {
   participantId: string

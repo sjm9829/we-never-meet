@@ -14,7 +14,7 @@ import { currentMonth } from '../lib/calendarUtils'
 import { saveGroup } from '../services/localPersistence'
 import { clearGroupSession } from '../lib/appSessionUtils'
 import type { GroupState, Participant, SessionState } from '../groupTypes'
-import { isActiveParticipant, normalizeNickname } from '../views/viewUtils'
+import { isActiveParticipant, normalizeNickname } from '../lib/participantUtils'
 
 export function useProfileActions({
   group,

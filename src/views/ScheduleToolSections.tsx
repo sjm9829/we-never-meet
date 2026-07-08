@@ -5,7 +5,7 @@ import { formatSpecialDaySummary } from '../lib/calendarUtils'
 import type { GroupState } from '../groupTypes'
 import { MeetupEntryList } from './viewShared'
 import { sortMeetupsByRecentDate } from './viewUtils'
-import type { SpecialDayDraft } from './scheduleTypes'
+import type { SpecialDayDraft } from '../types/ui'
 
 type OpenRecordAddRow = 'specialDay' | 'meetup' | null
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { OwnerLoginDraft } from '../views/HomeScreen'
+import type { OwnerLoginDraft } from '../types/ui'
 
 const emptyOwnerLoginDraft: OwnerLoginDraft = {
   groupCode: '',
