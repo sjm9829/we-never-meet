@@ -15,7 +15,6 @@ import {
   accessKeyFor,
   enterRemoteParticipant,
   isRemotePersistenceEnabled,
-  leaveRemoteGroup,
   loadRemoteGroup,
   loginRemoteOwner,
   participantPasswordErrorLabel,
@@ -48,7 +47,7 @@ import {
   withDefaultGroupFields,
   type SyncStatus,
 } from './appState'
-import { clearGroupLocalAccess, clearGroupSession } from './appSessionUtils'
+import { clearGroupLocalAccess } from './appSessionUtils'
 import type { Participant, SessionState } from './groupTypes'
 import HomeScreen from './views/HomeScreen'
 import ScheduleView, { type MobileScheduleTool, type SpecialDayDraft } from './views/ScheduleView'
@@ -63,11 +62,11 @@ import { useOwnerLoginDraft } from './hooks/useOwnerLoginDraft'
 import { useLedgerActions } from './hooks/useLedgerActions'
 import { useOwnerManagementActions, type PendingConfirmation } from './hooks/useOwnerManagementActions'
 import { useAppNavigation } from './hooks/useAppNavigation'
+import { useProfileActions } from './hooks/useProfileActions'
 import {
   activeTreasurerParticipant,
   groupCodeLabel,
   isActiveParticipant,
-  normalizeNickname,
 } from './views/viewUtils'
 import { MobileHeaderMenu } from './components/MobileHeaderMenu'
 import { SyncPill } from './components/SyncPill'
@@ -270,6 +269,27 @@ function App() {
     setSpecialDayDraft({ date: '', title: '', place: '', memo: '', repeatsYearly: true })
   }, [resetMemberNotes])
 
+  const {
+    renameSelf,
+    leaveGroup,
+  } = useProfileActions({
+    group,
+    session,
+    participant,
+    isOwner,
+    leavePassword,
+    persist,
+    resetGroupScopedUi,
+    saveSequenceRef,
+    setGroup,
+    setGroupNameDraft,
+    setProfileError,
+    setLeaveError,
+    setLeavePassword,
+    setSession,
+    setSyncStatus,
+  })
+
   useEffect(() => {
     let cancelled = false
     saveSequenceRef.current += 1
@@ -392,63 +412,6 @@ function App() {
     updateSession({ ...session, participantId: nextParticipant.id, view: 'schedule', selectedMonth: displayMonth })
   }
 
-  function renameSelf(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    if (!participant) return
-    const data = new FormData(form)
-    const nickname = String(data.get('nickname') ?? '').trim()
-    const password = String(data.get('password') ?? '')
-    if (!nickname || nickname === participant.nickname) {
-      form.reset()
-      return
-    }
-    if (password.trim().length < 4) {
-      setProfileError('현재 닉네임 비밀번호를 입력해주세요.')
-      return
-    }
-    const nicknameKey = normalizeNickname(nickname)
-    const duplicate = group.participants.some(
-      (member) => isActiveParticipant(member) && member.id !== participant.id && normalizeNickname(member.nickname) === nicknameKey,
-    )
-    if (duplicate) {
-      setProfileError('이미 쓰고 있는 닉네임입니다.')
-      return
-    }
-
-    setProfileError(null)
-    const nextGroup = {
-      ...group,
-      participants: group.participants.map((member) =>
-        member.id === participant.id ? { ...member, nickname } : member,
-      ),
-    }
-    if (!isRemotePersistenceEnabled()) {
-      persist(nextGroup, participant.id)
-      return
-    }
-
-    const saveSequence = saveSequenceRef.current + 1
-    saveSequenceRef.current = saveSequence
-    setSyncStatus('syncing')
-    void saveRemoteGroup(nextGroup, accessKeyFor(group, session.role), participant.id, password)
-      .then((savedGroup) => {
-        if (saveSequence !== saveSequenceRef.current) return
-        const remoteGroup = withDefaultGroupFields(savedGroup)
-        saveGroup(remoteGroup)
-        setGroup(remoteGroup)
-        setGroupNameDraft(remoteGroup.name)
-        window.history.replaceState(null, '', routeToHash(remoteGroup, session))
-        setSyncStatus('synced')
-        form.reset()
-      })
-      .catch((error) => {
-        if (saveSequence !== saveSequenceRef.current) return
-        console.error(error)
-        setProfileError(participantPasswordErrorLabel(error))
-        setSyncStatus('error')
-      })
-  }
 
   function toggleAvailability(date: string) {
     if (!participant) return
@@ -565,54 +528,6 @@ function App() {
     return true
   }
 
-  function leaveGroup() {
-    if (!participant || isOwner) return
-    const password = leavePassword.trim()
-    if (password.length < 4) {
-      setLeaveError('현재 닉네임 비밀번호를 입력해주세요.')
-      return
-    }
-    const confirmed = window.confirm(
-      [
-        '모임에서 탈퇴하면 내 출석 표시와 개인 메모가 삭제됩니다.',
-        '회비 납부 기록은 정산 이력으로 보존됩니다.',
-        '탈퇴할까요?',
-      ]
-        .filter(Boolean)
-        .join('\n'),
-    )
-    if (!confirmed) return
-
-    const shareId = group.shareId
-    const accessKey = accessKeyFor(group, session.role)
-    setLeaveError(null)
-    setSyncStatus('syncing')
-    void leaveRemoteGroup(shareId, accessKey, participant.id, password)
-      .then((savedGroup) => {
-        const remoteGroup = withDefaultGroupFields(savedGroup)
-        saveGroup(remoteGroup)
-        setGroup(remoteGroup)
-        resetGroupScopedUi()
-        clearGroupSession(shareId)
-        setLeavePassword('')
-        const nextRole = session.role === 'treasurer' && participant.id === group.treasurerParticipantId ? 'member' : session.role
-        const nextSession: SessionState = {
-          shareId,
-          role: nextRole,
-          view: 'schedule',
-          ledgerTab: 'dues',
-          selectedMonth: currentMonth(),
-        }
-        setSession(nextSession)
-        window.history.replaceState(null, '', routeToHash(remoteGroup, nextSession))
-        setSyncStatus('synced')
-      })
-      .catch((error) => {
-        console.error(error)
-        setLeaveError(participantPasswordErrorLabel(error))
-        setSyncStatus('error')
-      })
-  }
 
   async function copyLink(label: string, url: string) {
     await navigator.clipboard?.writeText(url)
