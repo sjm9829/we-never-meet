@@ -6,9 +6,9 @@ import {
 } from '../groupPersistence'
 import {
   routeToHash,
-  saveGroup,
   withDefaultGroupFields,
 } from '../appState'
+import { saveGroup } from '../localPersistence'
 import type { GroupState, SessionState } from '../groupTypes'
 
 export function useGroupPersistenceActions(

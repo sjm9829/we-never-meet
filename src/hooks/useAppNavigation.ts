@@ -1,10 +1,11 @@
 import { useCallback } from 'react'
 import type { LedgerTab, SessionState, View } from '../groupTypes'
-import { isMonth, routeToHash, saveSession } from '../appState'
+import { isMonth, routeToHash } from '../appState'
+import { loadInitialGroup, saveSession } from '../localPersistence'
 import type { MobileScheduleTool } from '../views/ScheduleView'
 
 interface UseAppNavigationProps {
-  group: ReturnType<typeof import('../appState').loadInitialGroup>
+  group: ReturnType<typeof loadInitialGroup>
   session: SessionState
   setSession: (next: SessionState) => void
   setSelectedMonth: (month: string) => void

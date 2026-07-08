@@ -5,9 +5,9 @@ import {
   disconnectedSyncFallbackMs,
   parseGroupRoute,
   routeToHash,
-  saveGroup,
   withDefaultGroupFields,
 } from '../appState'
+import { saveGroup } from '../localPersistence'
 import { isRemotePersistenceEnabled, loadRemoteGroup, subscribeRemoteGroup } from '../groupPersistence'
 
 interface UseRemoteGroupSubscriptionProps {

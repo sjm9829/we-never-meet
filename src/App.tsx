@@ -28,29 +28,31 @@ import {
   createGroup,
   currentMonth,
   defaultGroup,
-    hasSeenOwnerAccessNotice,
-    isGroupRoute,
-    isInviteRoute,
-    loadInitialGroup,
-    markOwnerAccessNoticeSeen,
-    newId,
-    ownerAccessNoticeKey,
-    palette,
+  isGroupRoute,
+  isInviteRoute,
+  newId,
+  palette,
   parseGroupRoute,
   roleLabel,
   routeAccessKey,
-  routeFromHash,
   routeToHash,
-  saveGroup,
-  saveSession,
   shiftMonth,
   withDefaultGroupFields,
   type SyncStatus,
 } from './appState'
+import {
+  hasSeenOwnerAccessNotice,
+  loadInitialGroup,
+  loadRouteSession,
+  markOwnerAccessNoticeSeen,
+  ownerAccessNoticeKey,
+  saveGroup,
+  saveSession,
+} from './localPersistence'
 import { clearGroupLocalAccess } from './appSessionUtils'
 import type { Participant, SessionState } from './groupTypes'
 import HomeScreen from './views/HomeScreen'
-import ScheduleView, { type MobileScheduleTool, type SpecialDayDraft } from './views/ScheduleView'
+import ScheduleView, { type MobileScheduleTool } from './views/ScheduleView'
 import ManageView from './views/ManageView'
 import LedgerView from './views/LedgerView'
 import { useHashRouteVersion } from './hooks/useHashRouteVersion'
@@ -63,6 +65,8 @@ import { useLedgerActions } from './hooks/useLedgerActions'
 import { useOwnerManagementActions, type PendingConfirmation } from './hooks/useOwnerManagementActions'
 import { useAppNavigation } from './hooks/useAppNavigation'
 import { useProfileActions } from './hooks/useProfileActions'
+import { useAvailabilityActions } from './hooks/useAvailabilityActions'
+import { useSpecialDaysActions } from './hooks/useSpecialDaysActions'
 import {
   activeTreasurerParticipant,
   groupCodeLabel,
@@ -86,7 +90,7 @@ function App() {
   const initialGroupRef = useRef(group)
   const saveSequenceRef = useRef(0)
   const { routeVersion, bumpRouteVersion } = useHashRouteVersion()
-  const [session, setSession] = useState<SessionState>(() => routeFromHash(group))
+  const [session, setSession] = useState<SessionState>(() => loadRouteSession(group))
   const [selectedMonth, setSelectedMonth] = useState(() => session.selectedMonth ?? group.month)
   const [copied, setCopied] = useState<string | null>(null)
   const [entryError, setEntryError] = useState<string | null>(null)
@@ -99,13 +103,6 @@ function App() {
     isRemotePersistenceEnabled() ? 'loading' : 'local',
   )
   const [groupNameDraft, setGroupNameDraft] = useState(group.name)
-  const [specialDayDraft, setSpecialDayDraft] = useState<SpecialDayDraft>({
-    date: '',
-    title: '',
-    place: '',
-    memo: '',
-    repeatsYearly: true,
-  })
   const {
     changeHomeMonth,
     changeHomeNickname,
@@ -254,6 +251,25 @@ function App() {
     setMobileScheduleTool,
   })
 
+  const { setAvailabilityForDates, toggleAvailability } = useAvailabilityActions({
+    group,
+    participant,
+    persist,
+  })
+
+  const {
+    addSpecialDay,
+    changeSpecialDayDraft,
+    deleteSpecialDay,
+    resetSpecialDayDraft,
+    specialDayDraft,
+    updateSpecialDay,
+  } = useSpecialDaysActions({
+    group,
+    persist,
+    requestDeleteConfirmation,
+  })
+
   const resetGroupScopedUi = useCallback(() => {
     setEntryError(null)
     setCopied(null)
@@ -266,8 +282,8 @@ function App() {
     setLeavePassword('')
     setLeaveError(null)
     resetMemberNotes()
-    setSpecialDayDraft({ date: '', title: '', place: '', memo: '', repeatsYearly: true })
-  }, [resetMemberNotes])
+    resetSpecialDayDraft()
+  }, [resetMemberNotes, resetSpecialDayDraft])
 
   const {
     renameSelf,
@@ -323,7 +339,7 @@ function App() {
           return
         }
         const nextGroup = withDefaultGroupFields(remoteGroup)
-        const nextSession = routeFromHash(nextGroup)
+        const nextSession = loadRouteSession(nextGroup)
         saveGroup(nextGroup)
         setGroup(nextGroup)
         setSelectedMonth(nextSession.selectedMonth ?? nextGroup.month)
@@ -412,72 +428,6 @@ function App() {
     updateSession({ ...session, participantId: nextParticipant.id, view: 'schedule', selectedMonth: displayMonth })
   }
 
-
-  function toggleAvailability(date: string) {
-    if (!participant) return
-    const existing = group.availability.find(
-      (entry) => entry.date === date && entry.participantId === participant.id,
-    )
-    const availability = existing
-      ? group.availability.filter((entry) => entry.id !== existing.id)
-      : [...group.availability, { id: newId(), participantId: participant.id, date }]
-    persist({ ...group, availability }, participant.id)
-  }
-
-  function setAvailabilityForDates(dates: string[], selected: boolean) {
-    if (!participant || dates.length === 0) return
-    const targetDates = new Set(dates)
-    const existingDates = new Set(
-      group.availability
-        .filter((entry) => entry.participantId === participant.id)
-        .map((entry) => entry.date),
-    )
-    const hasChange = selected
-      ? dates.some((date) => !existingDates.has(date))
-      : dates.some((date) => existingDates.has(date))
-    if (!hasChange) return
-
-    const availability = selected
-      ? [
-          ...group.availability,
-          ...dates
-            .filter((date) => !existingDates.has(date))
-            .map((date) => ({ id: newId(), participantId: participant.id, date })),
-        ]
-      : group.availability.filter(
-          (entry) => entry.participantId !== participant.id || !targetDates.has(entry.date),
-        )
-    persist({ ...group, availability }, participant.id)
-  }
-
-  function changeSpecialDayDraft(field: keyof SpecialDayDraft, value: string | boolean) {
-    setSpecialDayDraft({ ...specialDayDraft, [field]: value })
-  }
-
-  function addSpecialDay() {
-    const date = specialDayDraft.date.trim()
-    const title = specialDayDraft.title.trim()
-    const place = specialDayDraft.place.trim()
-    const memo = specialDayDraft.memo.trim()
-    if (!date || !title) return
-
-    persist({
-      ...group,
-      specialDays: [
-        {
-          id: newId(),
-          date,
-          title,
-          place,
-          memo,
-          repeatsYearly: specialDayDraft.repeatsYearly,
-        },
-        ...group.specialDays,
-      ],
-    })
-    setSpecialDayDraft({ date: '', title: '', place: '', memo: '', repeatsYearly: true })
-  }
-
   function requestDeleteConfirmation(label: string, onConfirm: () => void) {
     setPendingConfirmation({
       title: '삭제할까요?',
@@ -493,41 +443,6 @@ function App() {
     setPendingConfirmation(null)
     confirmation.onConfirm()
   }
-
-  function deleteSpecialDay(id: string) {
-    const specialDay = group.specialDays.find((entry) => entry.id === id)
-    requestDeleteConfirmation(specialDay?.title ?? '기념일', () => {
-      persist({ ...group, specialDays: group.specialDays.filter((specialDay) => specialDay.id !== id) })
-    })
-  }
-
-  function updateSpecialDay(
-    id: string,
-    nextEntry: { date: string; title: string; place: string; memo: string; repeatsYearly: boolean },
-  ) {
-    const date = nextEntry.date.trim()
-    const title = nextEntry.title.trim()
-    const place = nextEntry.place.trim()
-    const memo = nextEntry.memo.trim()
-    if (!date || !title) return false
-    persist({
-      ...group,
-      specialDays: group.specialDays.map((entry) =>
-        entry.id === id
-          ? {
-              ...entry,
-              date,
-              title,
-              place,
-              memo,
-              repeatsYearly: nextEntry.repeatsYearly,
-            }
-          : entry,
-      ),
-    })
-    return true
-  }
-
 
   async function copyLink(label: string, url: string) {
     await navigator.clipboard?.writeText(url)
@@ -656,7 +571,7 @@ function App() {
     setGroup(nextGroup)
     setGroupNameDraft(nextGroup.name)
     setSelectedMonth(nextGroup.month)
-    setSession(routeFromHash(nextGroup))
+    setSession(loadRouteSession(nextGroup))
     setSyncStatus('local')
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
     bumpRouteVersion()

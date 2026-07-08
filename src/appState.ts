@@ -1,4 +1,3 @@
-import { isRemotePersistenceEnabled } from './groupPersistence'
 import { getKoreanHoliday } from './holidays'
 import type { CalendarCell } from './calendarUtils'
 import type { GroupState, LedgerTab, MemberDueTarget, Participant, Role, SessionState, View } from './groupTypes'
@@ -14,11 +13,6 @@ export type ParsedGroupRoute = {
   seed?: string
 }
 
-export const storageKey = 'muhan-refill-pot-local-v1'
-export const groupsStorageKey = 'we-never-meet-groups-v1'
-export const sessionKey = 'muhan-refill-pot-session-v1'
-export const groupSessionPrefix = 'we-never-meet-session-v1:'
-export const ownerAccessNoticePrefix = 'we-never-meet-owner-access-notice-v1:'
 const publicBaseUrl = 'https://wnm.jmlab.dev'
 export const disconnectedSyncFallbackMs = 5000
 export const assetRefreshToken = '202606061430'
@@ -129,35 +123,6 @@ export function defaultGroup(): GroupState {
   }
 }
 
-export function loadInitialGroup(): GroupState {
-  const route = parseGroupRoute()
-  const seedGroup = route?.seed ? decodeSeedGroup(route.seed) : undefined
-  if (seedGroup && route?.shareId === seedGroup.shareId) {
-    saveGroup(seedGroup)
-    return seedGroup
-  }
-
-  if (route?.shareId) {
-    const routeGroup = loadGroups()[route.shareId]
-    if (routeGroup) return withDefaultGroupFields(routeGroup)
-  }
-
-  return loadGroup()
-}
-
-export function loadGroup(): GroupState {
-  try {
-    const raw = window.localStorage.getItem(storageKey)
-    if (!raw) {
-      const groups = loadGroups()
-      return groups[defaultGroup().shareId] ?? defaultGroup()
-    }
-    return withDefaultGroupFields(JSON.parse(raw) as Partial<GroupState>)
-  } catch {
-    return defaultGroup()
-  }
-}
-
 export function withDefaultGroupFields(group: Partial<GroupState>): GroupState {
   const base = defaultGroup()
   const merged = {
@@ -181,19 +146,6 @@ export function withDefaultGroupFields(group: Partial<GroupState>): GroupState {
   return shouldResetExampleGroup(merged) ? defaultGroup() : merged
 }
 
-export function loadGroups(): Record<string, GroupState> {
-  try {
-    const raw = window.localStorage.getItem(groupsStorageKey)
-    if (!raw) return {}
-    const parsed = JSON.parse(raw) as Record<string, Partial<GroupState>>
-    return Object.fromEntries(
-      Object.entries(parsed).map(([shareId, group]) => [shareId, withDefaultGroupFields(group)]),
-    )
-  } catch {
-    return {}
-  }
-}
-
 function shouldResetExampleGroup(group: Partial<GroupState>) {
   if (group.shareId !== 'sample-group') return false
 
@@ -206,29 +158,9 @@ function shouldResetExampleGroup(group: Partial<GroupState>) {
   return Boolean(hasNonGenericNickname || hasBirthdayExample)
 }
 
-export function saveGroup(group: GroupState) {
-  const groups = { ...loadGroups(), [group.shareId]: group }
-  window.localStorage.setItem(groupsStorageKey, JSON.stringify(groups))
-  window.localStorage.setItem(storageKey, JSON.stringify(group))
-}
-
-export function ownerAccessNoticeKey(group: GroupState) {
-  return `${ownerAccessNoticePrefix}${group.shareId}:${group.ownerKey}`
-}
-
-export function hasSeenOwnerAccessNotice(group: GroupState) {
-  return window.localStorage.getItem(ownerAccessNoticeKey(group)) === 'seen'
-}
-
-export function markOwnerAccessNoticeSeen(group: GroupState) {
-  window.localStorage.setItem(ownerAccessNoticeKey(group), 'seen')
-}
-
-export function routeFromHash(group: GroupState): SessionState {
+export function routeFromHash(group: GroupState, saved?: SessionState | null): SessionState {
   const route = parseGroupRoute()
   const shareId = route?.shareId
-  const sessionShareId = shareId ?? group.shareId
-  const saved = loadSession(sessionShareId)
   const mode = route?.mode
   const view = route?.view
   const tab = route?.tab
@@ -243,26 +175,6 @@ export function routeFromHash(group: GroupState): SessionState {
     ledgerTab: tab ?? 'dues',
     selectedMonth: currentMonth(),
   }
-}
-
-function loadSession(shareId: string): SessionState | null
-function loadSession(shareId?: string): SessionState | null {
-  const scoped = shareId ? readSession(`${groupSessionPrefix}${shareId}`) : null
-  return scoped ?? readSession(sessionKey)
-}
-
-function readSession(key: string): SessionState | null {
-  try {
-    const raw = window.localStorage.getItem(key)
-    return raw ? (JSON.parse(raw) as SessionState) : null
-  } catch {
-    return null
-  }
-}
-
-export function saveSession(session: SessionState) {
-  window.localStorage.setItem(sessionKey, JSON.stringify(session))
-  window.localStorage.setItem(`${groupSessionPrefix}${session.shareId}`, JSON.stringify(session))
 }
 
 export function routeToHash(group: GroupState, session: SessionState) {
@@ -282,8 +194,7 @@ export function isInviteRoute() {
 
 export function buildGroupUrl(group: GroupState, role: Role) {
   const mode = role === 'owner' ? `/${group.ownerKey}` : role === 'treasurer' ? `/${group.treasurerKey}` : `/${group.memberKey}`
-  const seed = isRemotePersistenceEnabled() ? '' : `?seed=${encodeGroupSeed(group)}`
-  return `${publicBaseUrl}/#g/${group.shareId}${mode}/schedule${seed}`
+  return `${publicBaseUrl}/#g/${group.shareId}${mode}/schedule`
 }
 
 export function parseGroupRoute(): ParsedGroupRoute | null {
@@ -354,20 +265,6 @@ function normalizeDueTargets(targets: MemberDueTarget[] | undefined, participant
     const monthlyAmount = normalizeDueTargetAmount(target.monthlyAmount)
     return monthlyAmount > 0 ? [{ participantId: target.participantId, monthlyAmount }] : []
   })
-}
-
-function encodeGroupSeed(group: GroupState) {
-  return encodeURIComponent(JSON.stringify(group))
-}
-
-function decodeSeedGroup(seed: string): GroupState | undefined {
-  try {
-    const parsed = JSON.parse(decodeURIComponent(seed)) as Partial<GroupState>
-    if (!parsed.shareId || !parsed.name) return undefined
-    return withDefaultGroupFields(parsed)
-  } catch {
-    return undefined
-  }
 }
 
 export function buildCalendarCells(month: string): CalendarCell[] {

@@ -9,17 +9,14 @@ import {
 } from '../groupPersistence'
 import {
   currentMonth,
-  markOwnerAccessNoticeSeen,
   newId,
-  ownerAccessNoticeKey,
   palette,
   routeToHash,
-  saveGroup,
-  saveSession,
   tokenPart,
   withDefaultGroupFields,
   type SyncStatus,
 } from '../appState'
+import { markOwnerAccessNoticeSeen, ownerAccessNoticeKey, saveGroup, saveSession } from '../localPersistence'
 import type { GroupState, Participant, SessionState } from '../groupTypes'
 import { isActiveParticipant, normalizeNickname } from '../views/viewUtils'
 

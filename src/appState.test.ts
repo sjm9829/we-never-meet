@@ -3,12 +3,10 @@ import {
   buildCalendarCells,
   currentMonth,
   defaultGroup,
-  groupSessionPrefix,
   monthsBetween,
   parseGroupRoute,
   routeFromHash,
   routeToHash,
-  sessionKey,
   shiftMonth,
   withDefaultGroupFields,
 } from './appState'
@@ -52,12 +50,9 @@ describe('app state month selection', () => {
       selectedMonth: '2026-06',
     }
 
-    installWindowStub({
-      [`${groupSessionPrefix}${group.shareId}`]: JSON.stringify(staleSession),
-      [sessionKey]: JSON.stringify(staleSession),
-    })
+    installWindowStub({})
 
-    expect(routeFromHash(group).selectedMonth).toBe(currentMonth())
+    expect(routeFromHash(group, staleSession).selectedMonth).toBe(currentMonth())
   })
 })
 

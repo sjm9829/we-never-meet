@@ -165,87 +165,7 @@ export function createApiHandler(deps) {
     if (request.method === 'PUT') {
       try {
         const body = await readJson(request)
-        const accessKey = typeof body.accessKey === 'string' ? body.accessKey : ''
-        const actorParticipantId = typeof body.actorParticipantId === 'string' ? body.actorParticipantId : undefined
-        const actorPassword = typeof body.actorPassword === 'string' ? body.actorPassword : ''
-        const inputState = body.state
-
-        const result = runTransaction(() => {
-          const row = getGroupRow(shareId)
-          let state = inputState
-          const existingState = row ? parseState(row) : null
-          const role = row
-            ? accessRoleFor(row, existingState, accessKey)
-            : accessKey === state?.ownerKey
-              ? 'owner'
-              : accessKey === state?.treasurerKey
-                ? 'treasurer'
-                : accessKey === state?.memberKey
-                  ? 'member'
-                  : null
-          if (!role) {
-            return { status: 403, body: { error: 'invalid access key' } }
-          }
-          state = normalizeState(
-            row ?? { owner_key: state?.ownerKey, member_key: state?.memberKey, treasurer_key: state?.treasurerKey },
-            state,
-            row ? role : 'owner',
-          )
-          if (!validGroupState(state, shareId)) {
-            return { status: 400, body: { error: 'invalid group state' } }
-          }
-          if (!participantNicknamesUnique(state)) {
-            return { status: 400, body: { error: 'nickname already in use' } }
-          }
-
-          if (!row) {
-            upsertGroup(state)
-            return { status: 200, body: { state: stateForRole(state, role) }, broadcast: state }
-          }
-
-          const effectiveRole =
-            role === 'member' && actorParticipantId === activeTreasurerParticipantId(existingState) ? 'treasurer' : role
-          if (role === 'member' && actorParticipantId && !activeParticipantExists(existingState, actorParticipantId)) {
-            return { status: 403, body: { error: 'removed participant cannot update group' } }
-          }
-          if (effectiveRole === 'treasurer') {
-            const assignedTreasurerParticipantId = activeTreasurerParticipantId(existingState)
-            if (!assignedTreasurerParticipantId || actorParticipantId !== assignedTreasurerParticipantId) {
-              return { status: 403, body: { error: 'treasurer participant required' } }
-            }
-          }
-          if (effectiveRole === 'member' && !memberUpdateAllowed(existingState, state)) {
-            return { status: 403, body: { error: 'member access cannot update organizer fields' } }
-          }
-          if (effectiveRole === 'treasurer' && !treasurerUpdateAllowed(existingState, state)) {
-            return { status: 403, body: { error: 'treasurer access cannot update owner fields' } }
-          }
-          const allowActorProfileUpdate = participantProfileChanged(existingState, state, actorParticipantId)
-          if (
-            allowActorProfileUpdate &&
-            !participantPasswordValidForProfileChange(shareId, existingState, actorParticipantId, actorPassword)
-          ) {
-            return { status: 403, body: { error: 'invalid nickname password' } }
-          }
-
-          let nextState =
-            effectiveRole === 'owner'
-              ? mergeOwnerState(existingState, state, actorParticipantId)
-              : effectiveRole === 'treasurer'
-                ? mergeTreasurerState(existingState, state, actorParticipantId, allowActorProfileUpdate)
-                : mergeMemberState(existingState, state, actorParticipantId, allowActorProfileUpdate)
-          if (effectiveRole === 'owner') nextState = reconcileOwnerTreasurerAssignment(existingState, nextState)
-          if (!participantNicknamesUnique(nextState)) {
-            return { status: 400, body: { error: 'nickname already in use' } }
-          }
-          const removedParticipantIds = existingState.participants
-            .filter((participant) => !nextState.participants.some((nextParticipant) => nextParticipant.id === participant.id))
-            .map((participant) => participant.id)
-          if (effectiveRole === 'owner') deleteParticipantPrivateData(shareId, removedParticipantIds)
-          syncParticipantAuthNicknames(shareId, existingState, nextState)
-          upsertGroup(nextState)
-          return { status: 200, body: { state: stateForRole(nextState, role) }, broadcast: nextState }
-        })
+        const result = runTransaction(() => processGroupPut(deps, shareId, body))
 
         if (result.broadcast) broadcastGroupUpdate(result.broadcast)
         sendJson(response, result.status, result.body)
@@ -259,4 +179,125 @@ export function createApiHandler(deps) {
     sendJson(response, 405, { error: 'method not allowed' })
     return true
   }
+}
+
+function processGroupPut(deps, shareId, body) {
+  const {
+    accessRoleFor,
+    activeParticipantExists,
+    activeTreasurerParticipantId,
+    deleteParticipantPrivateData,
+    getGroupRow,
+    memberUpdateAllowed,
+    mergeMemberState,
+    mergeOwnerState,
+    mergeTreasurerState,
+    normalizeState,
+    parseState,
+    participantNicknamesUnique,
+    participantPasswordValidForProfileChange,
+    participantProfileChanged,
+    reconcileOwnerTreasurerAssignment,
+    stateForRole,
+    syncParticipantAuthNicknames,
+    treasurerUpdateAllowed,
+    upsertGroup,
+    validGroupState,
+  } = deps
+  const accessKey = typeof body.accessKey === 'string' ? body.accessKey : ''
+  const actorParticipantId = typeof body.actorParticipantId === 'string' ? body.actorParticipantId : undefined
+  const actorPassword = typeof body.actorPassword === 'string' ? body.actorPassword : ''
+  let state = body.state
+  const row = getGroupRow(shareId)
+  const existingState = row ? parseState(row) : null
+  const role = row ? accessRoleFor(row, existingState, accessKey) : roleFromNewStateAccessKey(state, accessKey)
+  if (!role) return { status: 403, body: { error: 'invalid access key' } }
+
+  state = normalizeState(
+    row ?? { owner_key: state?.ownerKey, member_key: state?.memberKey, treasurer_key: state?.treasurerKey },
+    state,
+    row ? role : 'owner',
+  )
+  if (!validGroupState(state, shareId)) return { status: 400, body: { error: 'invalid group state' } }
+  if (!participantNicknamesUnique(state)) return { status: 400, body: { error: 'nickname already in use' } }
+
+  if (!row) {
+    upsertGroup(state)
+    return { status: 200, body: { state: stateForRole(state, role) }, broadcast: state }
+  }
+
+  const effectiveRole = role === 'member' && actorParticipantId === activeTreasurerParticipantId(existingState) ? 'treasurer' : role
+  const roleError = validateExistingGroupUpdateRole({
+    activeParticipantExists,
+    activeTreasurerParticipantId,
+    actorParticipantId,
+    effectiveRole,
+    existingState,
+    memberUpdateAllowed,
+    role,
+    state,
+    treasurerUpdateAllowed,
+  })
+  if (roleError) return roleError
+
+  const allowActorProfileUpdate = participantProfileChanged(existingState, state, actorParticipantId)
+  if (
+    allowActorProfileUpdate &&
+    !participantPasswordValidForProfileChange(shareId, existingState, actorParticipantId, actorPassword)
+  ) {
+    return { status: 403, body: { error: 'invalid nickname password' } }
+  }
+
+  let nextState =
+    effectiveRole === 'owner'
+      ? mergeOwnerState(existingState, state, actorParticipantId)
+      : effectiveRole === 'treasurer'
+        ? mergeTreasurerState(existingState, state, actorParticipantId, allowActorProfileUpdate)
+        : mergeMemberState(existingState, state, actorParticipantId, allowActorProfileUpdate)
+  if (effectiveRole === 'owner') nextState = reconcileOwnerTreasurerAssignment(existingState, nextState)
+  if (!participantNicknamesUnique(nextState)) return { status: 400, body: { error: 'nickname already in use' } }
+
+  const removedParticipantIds = existingState.participants
+    .filter((participant) => !nextState.participants.some((nextParticipant) => nextParticipant.id === participant.id))
+    .map((participant) => participant.id)
+  if (effectiveRole === 'owner') deleteParticipantPrivateData(shareId, removedParticipantIds)
+  syncParticipantAuthNicknames(shareId, existingState, nextState)
+  upsertGroup(nextState)
+  return { status: 200, body: { state: stateForRole(nextState, role) }, broadcast: nextState }
+}
+
+function roleFromNewStateAccessKey(state, accessKey) {
+  if (accessKey === state?.ownerKey) return 'owner'
+  if (accessKey === state?.treasurerKey) return 'treasurer'
+  if (accessKey === state?.memberKey) return 'member'
+  return null
+}
+
+function validateExistingGroupUpdateRole({
+  activeParticipantExists,
+  activeTreasurerParticipantId,
+  actorParticipantId,
+  effectiveRole,
+  existingState,
+  memberUpdateAllowed,
+  role,
+  state,
+  treasurerUpdateAllowed,
+}) {
+  if (role === 'member' && actorParticipantId && !activeParticipantExists(existingState, actorParticipantId)) {
+    return { status: 403, body: { error: 'removed participant cannot update group' } }
+  }
+  if (effectiveRole === 'treasurer') {
+    const assignedTreasurerParticipantId = activeTreasurerParticipantId(existingState)
+    if (!assignedTreasurerParticipantId || actorParticipantId !== assignedTreasurerParticipantId) {
+      return { status: 403, body: { error: 'treasurer participant required' } }
+    }
+  }
+  if (effectiveRole === 'member' && !memberUpdateAllowed(existingState, state)) {
+    return { status: 403, body: { error: 'member access cannot update organizer fields' } }
+  }
+  if (effectiveRole === 'treasurer' && !treasurerUpdateAllowed(existingState, state)) {
+    return { status: 403, body: { error: 'treasurer access cannot update owner fields' } }
+  }
+  return null
 }
