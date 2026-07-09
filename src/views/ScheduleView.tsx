@@ -269,12 +269,12 @@ function ScheduleView({
         <div className="panel calendar-panel">
           <div className="panel-header">
             <MonthNavigator month={month} onChangeMonth={onChangeMonth} onMoveMonth={onMoveMonth} />
-            <label className={`drag-select-toggle ${dragSelectMode ? 'is-active' : ''}`} title="드래그 선택">
+            <label className={`drag-select-toggle ${dragSelectMode ? 'is-active' : ''}`} title="여러 날짜를 연속으로 선택">
               <input
                 type="checkbox"
                 checked={dragSelectMode}
                 onChange={(event) => setDragSelectMode(event.currentTarget.checked)}
-                aria-label="드래그 선택 모드"
+                aria-label="여러 날짜를 연속으로 선택하는 드래그 선택 모드"
               />
               <MousePointer2 size={15} aria-hidden="true" />
               <span className="drag-select-toggle-text">드래그 선택</span>

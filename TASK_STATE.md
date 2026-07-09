@@ -73,6 +73,7 @@ Updated: 2026-07-08
 - Concurrent participant join smoke passed against a temporary SQLite DB and local port; 12 simultaneous joins preserved all 13 final participants including the owner.
 - Expense split participant picker verification passed with `npm test`, `npm run lint`, `npm run build`, and Playwright desktop/mobile screenshots in `.artifacts/expense-split-*-clear.png`.
 - On 2026-07-08: `npm run test` passed, `npm run lint` passed, `npm run build` passed.
+- On 2026-07-09: product decision recorded by 정민님: do not provide a settlement result table or transfer guide in this project loop. Treat settlement-table/transfer-guide suggestions as excluded scope unless explicitly reopened.
 
 ## Server Hosting
 
@@ -106,3 +107,4 @@ Updated: 2026-07-08
 3. Maintenance track: auth and HTTP utility tests are added; continue with appState tests only as a later maintenance slice.
 4. Treat relational DB migration as a separate approval-gated migration project.
 5. Do not prioritize Phase 4 or new feature work in this maintenance loop.
+6. Excluded scope: settlement result table / transfer guide.

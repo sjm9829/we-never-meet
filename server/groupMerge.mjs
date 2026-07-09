@@ -107,6 +107,7 @@ export function memberUpdateAllowed(existingState, nextState) {
     sameJson(nextState.treasurerKey, existingState.treasurerKey) &&
     sameJson(nextState.treasurerParticipantId, existingState.treasurerParticipantId) &&
     sameJson(nextState.settings, existingState.settings) &&
+    sameJson(nextState.paymentGuide, existingState.paymentGuide) &&
     sameJson(nextState.name, existingState.name) &&
     sameJson(nextState.blockedNicknameKeys, existingState.blockedNicknameKeys) &&
     sameJson(nextState.meetups, existingState.meetups) &&
@@ -125,6 +126,7 @@ export function treasurerUpdateAllowed(existingState, nextState) {
     sameJson(nextState.treasurerKey, existingState.treasurerKey) &&
     sameJson(nextState.treasurerParticipantId, existingState.treasurerParticipantId) &&
     sameJson(nextState.settings, existingState.settings) &&
+    sameJson(nextState.paymentGuide, existingState.paymentGuide) &&
     sameJson(nextState.name, existingState.name) &&
     sameJson(nextState.blockedNicknameKeys, existingState.blockedNicknameKeys)
   )

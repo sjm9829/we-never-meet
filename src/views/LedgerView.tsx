@@ -2,6 +2,8 @@ import {
   BanknoteArrowDown,
   CalendarPlus,
   ClipboardList,
+  Copy,
+  Landmark,
   PiggyBank,
   ReceiptText,
   Settings,
@@ -9,7 +11,7 @@ import {
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { meetupLabel } from '../lib/calendarUtils'
-import type { GroupState, LedgerTab, Participant } from '../groupTypes'
+import type { GroupState, LedgerTab, MeetupRecord, Participant, PaymentGuide } from '../groupTypes'
 import { MeetupEntryList, Metric } from './viewShared'
 import { useMobileLayout } from './viewUtils'
 import { DueTargetDialog, MemberDueDetailDialog } from './LedgerDialogs'
@@ -50,7 +52,22 @@ const krw = new Intl.NumberFormat('ko-KR', {
   maximumFractionDigits: 0,
 })
 
+function hasPaymentGuide(paymentGuide: PaymentGuide) {
+  return Boolean(paymentGuide.bankName || paymentGuide.accountNumber || paymentGuide.accountHolder || paymentGuide.memo)
+}
+
+function paymentGuideText(paymentGuide: PaymentGuide) {
+  return [
+    [paymentGuide.bankName, paymentGuide.accountNumber].filter(Boolean).join(' '),
+    paymentGuide.accountHolder ? `예금주: ${paymentGuide.accountHolder}` : '',
+    paymentGuide.memo,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
 function LedgerView({
+  copied,
   group,
   activeParticipants,
   activeTab,
@@ -66,6 +83,7 @@ function LedgerView({
   onAddExpense,
   onCreateMeetup,
   onChangeTab,
+  onCopyPaymentGuide,
   onDeleteDue,
   onDeleteIncome,
   onDeleteExpense,
@@ -76,6 +94,7 @@ function LedgerView({
   onUpdateMeetup,
   onUpdateDueTargets,
 }: {
+  copied: string | null
   group: GroupState
   activeParticipants: Participant[]
   activeTab: LedgerTab
@@ -91,6 +110,7 @@ function LedgerView({
   onAddExpense: (event: FormEvent<HTMLFormElement>) => void
   onCreateMeetup: (event: FormEvent<HTMLFormElement>) => void
   onChangeTab: (tab: LedgerTab) => void
+  onCopyPaymentGuide: (value: string) => void | Promise<void>
   onDeleteDue: (id: string) => void
   onDeleteIncome: (id: string) => void
   onDeleteExpense: (id: string) => void
@@ -135,6 +155,32 @@ function LedgerView({
     setExpenseFilters,
     totalIncomeEntryCount,
   } = useLedgerFilters(group, activeParticipants)
+  const hasPaymentInfo = hasPaymentGuide(group.paymentGuide)
+  const expenseTotalByMeetupId = new Map<string, { count: number; total: number }>()
+  group.expenses.forEach((entry) => {
+    if (!entry.meetupId) return
+    const current = expenseTotalByMeetupId.get(entry.meetupId) ?? { count: 0, total: 0 }
+    expenseTotalByMeetupId.set(entry.meetupId, { count: current.count + 1, total: current.total + entry.amount })
+  })
+
+  function showMeetupExpenses(meetup: MeetupRecord) {
+    setExpenseFilters({
+      payerName: '',
+      category: '',
+      meetupId: meetup.id,
+      month: '',
+      startDate: '',
+      endDate: '',
+      query: '',
+    })
+    onChangeTab('expenses')
+  }
+
+  function meetupExpenseSummary(meetup: MeetupRecord) {
+    const summary = expenseTotalByMeetupId.get(meetup.id)
+    if (!summary) return '연결된 사용내역 없음'
+    return `사용내역 ${summary.count}건 · ${krw.format(summary.total)}`
+  }
 
   return (
     <div className="screen-stack">
@@ -172,6 +218,47 @@ function LedgerView({
         <strong>{krw.format(balance)}</strong>
         <span>수입 {krw.format(ledgerIncomeTotal)} · 사용 {krw.format(expenseTotal)}</span>
       </section>
+      {(hasPaymentInfo || canManageLedger) && (
+        <section className={`payment-guide-panel${hasPaymentInfo ? '' : ' is-empty'}`} aria-label="납부 안내">
+          <div className="payment-guide-heading">
+            <Landmark size={18} />
+            <div>
+              <strong>납부 안내</strong>
+              <span>{hasPaymentInfo ? '회비 입금 정보' : '모임 관리에서 계좌와 안내 문구를 저장하세요.'}</span>
+            </div>
+          </div>
+          {hasPaymentInfo && (
+            <>
+              <dl className="payment-guide-details">
+                {group.paymentGuide.bankName && (
+                  <div>
+                    <dt>은행</dt>
+                    <dd>{group.paymentGuide.bankName}</dd>
+                  </div>
+                )}
+                {group.paymentGuide.accountNumber && (
+                  <div>
+                    <dt>계좌</dt>
+                    <dd>{group.paymentGuide.accountNumber}</dd>
+                  </div>
+                )}
+                {group.paymentGuide.accountHolder && (
+                  <div>
+                    <dt>예금주</dt>
+                    <dd>{group.paymentGuide.accountHolder}</dd>
+                  </div>
+                )}
+              </dl>
+              {group.paymentGuide.memo && <p>{group.paymentGuide.memo}</p>}
+              <button type="button" className="secondary-action" onClick={() => onCopyPaymentGuide(paymentGuideText(group.paymentGuide))}>
+                <Copy size={15} />
+                안내 복사
+              </button>
+              {copied === 'paymentGuide' && <small>납부 안내가 클립보드에 복사됐습니다.</small>}
+            </>
+          )}
+        </section>
+      )}
       <section className="member-dues-summary" aria-label="멤버별 납부 현황">
         <div className="member-dues-summary-header">
           <div className="member-dues-summary-title">
@@ -266,6 +353,12 @@ function LedgerView({
               납부내역 {filteredDues.length}건
               {filteredIncomes.length > 0 ? ` · 기타 수입 ${filteredIncomes.length}건` : ''}을 표시 중입니다.
             </p>
+            {totalIncomeEntryCount === 0 && (
+              <LedgerEmptyState
+                title="아직 납부내역이 없습니다"
+                description={canManageLedger ? '목표액을 정한 뒤 납부 추가나 일괄 등록으로 첫 회비를 기록하세요.' : '총무가 납부내역을 입력하면 여기에 표시됩니다.'}
+              />
+            )}
             <IncomeLedgerEntryList
               rows={incomeLedgerRows}
               participants={group.participants}
@@ -385,6 +478,12 @@ function LedgerView({
               </details>
             </div>
             <p className="ledger-result-summary">사용내역 {filteredExpenses.length}건을 표시 중입니다.</p>
+            {group.expenses.length === 0 && (
+              <LedgerEmptyState
+                title="아직 사용내역이 없습니다"
+                description={canManageLedger ? '모임 비용이 생기면 사용 추가로 결제자와 정산 대상을 기록하세요.' : '총무가 사용내역을 입력하면 여기에 표시됩니다.'}
+              />
+            )}
             <ExpenseEntryList
               rows={expenseLedgerRows}
               meetups={group.meetups}
@@ -428,11 +527,27 @@ function LedgerView({
                 </form>
               </details>
             )}
-            <MeetupEntryList entries={ledgerMeetups} editable={canManageLedger} onDelete={onDeleteMeetup} onUpdate={onUpdateMeetup} />
+            <MeetupEntryList
+              entries={ledgerMeetups}
+              editable={canManageLedger}
+              getMeta={meetupExpenseSummary}
+              onDelete={onDeleteMeetup}
+              onUpdate={onUpdateMeetup}
+              onViewExpenses={showMeetupExpenses}
+            />
           </div>
         )}
       </section>
     </div>
+  )
+}
+
+function LedgerEmptyState({ title, description }: { title: string; description: string }) {
+  return (
+    <article className="ledger-empty-state">
+      <strong>{title}</strong>
+      <span>{description}</span>
+    </article>
   )
 }
 

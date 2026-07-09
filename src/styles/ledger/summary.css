@@ -79,6 +79,107 @@
   line-height: 1.25;
 }
 
+.entry-row small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.payment-guide-panel {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.3fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #cbd8d0;
+  border-radius: 8px;
+  background: #f8fbf8;
+}
+
+.payment-guide-panel.is-empty {
+  grid-template-columns: minmax(0, 1fr);
+  background: #fbfcfa;
+}
+
+.payment-guide-heading {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.payment-guide-heading svg {
+  flex: 0 0 auto;
+  color: #2f6d52;
+}
+
+.payment-guide-heading div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.payment-guide-heading strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 950;
+}
+
+.payment-guide-heading span,
+.payment-guide-panel p,
+.payment-guide-panel small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.payment-guide-details {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.payment-guide-details div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.payment-guide-details dt {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.payment-guide-details dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 950;
+}
+
+.payment-guide-panel p {
+  min-width: 0;
+  margin: 0;
+}
+
+.payment-guide-panel .secondary-action {
+  min-height: 36px;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.payment-guide-panel small {
+  grid-column: 1 / -1;
+  color: #2f7c57;
+}
+
 .member-dues-summary {
   display: grid;
   gap: 10px;

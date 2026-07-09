@@ -15,6 +15,13 @@ export type GroupSettings = {
   canMembersCopyMemberLink: boolean
 }
 
+export type PaymentGuide = {
+  bankName: string
+  accountNumber: string
+  accountHolder: string
+  memo: string
+}
+
 export type MemberNote = {
   subjectParticipantId: string
   note: string
@@ -84,6 +91,7 @@ export type GroupState = {
   treasurerKey: string
   treasurerParticipantId?: string
   settings: GroupSettings
+  paymentGuide: PaymentGuide
   month: string
   participants: Participant[]
   blockedNicknameKeys: string[]

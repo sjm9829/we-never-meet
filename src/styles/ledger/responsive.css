@@ -274,9 +274,19 @@
   }
 
   .ledger-workspace .mobile-ledger-summary,
+  .payment-guide-panel,
   .member-dues-summary {
     gap: 10px;
     padding: 12px;
+  }
+
+  .payment-guide-panel {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .payment-guide-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .ledger-workspace .tabs {
@@ -476,6 +486,10 @@
 
   .ledger-workspace .bulk-due-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ledger-workspace .payment-guide-details {
+    grid-template-columns: 1fr;
   }
 
   .ledger-workspace .bulk-due-memo {

@@ -21,6 +21,15 @@ export function defaultSettings() {
   }
 }
 
+export function normalizePaymentGuide(paymentGuide) {
+  return {
+    bankName: String(paymentGuide?.bankName ?? '').trim(),
+    accountNumber: String(paymentGuide?.accountNumber ?? '').trim(),
+    accountHolder: String(paymentGuide?.accountHolder ?? '').trim(),
+    memo: String(paymentGuide?.memo ?? '').trim(),
+  }
+}
+
 export function normalizeGroupCode(groupCode) {
   const trimmed = String(groupCode ?? '').trim()
   if (!trimmed) return ''
@@ -53,6 +62,7 @@ export function normalizeState(row, state, role = 'owner') {
       ...defaultSettings(),
       ...(state.settings && typeof state.settings === 'object' ? state.settings : {}),
     },
+    paymentGuide: normalizePaymentGuide(state.paymentGuide),
     blockedNicknameKeys: Array.isArray(state.blockedNicknameKeys) ? state.blockedNicknameKeys : [],
     incomes: Array.isArray(state.incomes) ? state.incomes : [],
     dueTargets: normalizeDueTargets(state.dueTargets, state.participants ?? []),
@@ -79,6 +89,12 @@ export function validGroupState(state, shareId) {
     typeof state.settings === 'object' &&
     typeof state.settings.canTreasurerCopyMemberLink === 'boolean' &&
     typeof state.settings.canMembersCopyMemberLink === 'boolean' &&
+    state.paymentGuide &&
+    typeof state.paymentGuide === 'object' &&
+    typeof state.paymentGuide.bankName === 'string' &&
+    typeof state.paymentGuide.accountNumber === 'string' &&
+    typeof state.paymentGuide.accountHolder === 'string' &&
+    typeof state.paymentGuide.memo === 'string' &&
     typeof state.month === 'string' &&
     Array.isArray(state.participants) &&
     Array.isArray(state.blockedNicknameKeys) &&

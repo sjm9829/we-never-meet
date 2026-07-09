@@ -1,4 +1,4 @@
-import { CheckCircle2, Pencil, Trash2, X } from 'lucide-react'
+import { CheckCircle2, Pencil, ReceiptText, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import type { MeetupRecord } from '../groupTypes'
@@ -32,14 +32,18 @@ export function Metric({
 export function MeetupEntryList({
   entries,
   editable,
+  getMeta,
   onDelete,
   onUpdate,
+  onViewExpenses,
   addRow,
 }: {
   entries: MeetupRecord[]
   editable: boolean
+  getMeta?: (entry: MeetupRecord) => string
   onDelete: (id: string) => void
   onUpdate: (id: string, entry: { title: string; date: string; place: string; memo: string }) => void
+  onViewExpenses?: (entry: MeetupRecord) => void
   addRow?: ReactNode
 }) {
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -102,20 +106,35 @@ export function MeetupEntryList({
                 {meetup.place ? ` · ${meetup.place}` : ''}
                 {meetup.memo ? ` · ${meetup.memo}` : ''}
               </span>
+              {getMeta && <small>{getMeta(meetup)}</small>}
             </div>
-            {editable && (
+            {(editable || onViewExpenses) && (
               <div className="entry-row-actions">
-                <button
-                  type="button"
-                  className="secondary-action icon-action"
-                  aria-label={`${meetup.title} 수정`}
-                  onClick={() => setEditingId(meetup.id)}
-                >
-                  <Pencil size={15} />
-                </button>
-                <button type="button" className="danger-action" aria-label={`${meetup.title} 삭제`} onClick={() => onDelete(meetup.id)}>
-                  <Trash2 size={15} />
-                </button>
+                {onViewExpenses && (
+                  <button
+                    type="button"
+                    className="secondary-action icon-action"
+                    aria-label={`${meetup.title} 사용내역 보기`}
+                    onClick={() => onViewExpenses(meetup)}
+                  >
+                    <ReceiptText size={15} />
+                  </button>
+                )}
+                {editable && (
+                  <>
+                    <button
+                      type="button"
+                      className="secondary-action icon-action"
+                      aria-label={`${meetup.title} 수정`}
+                      onClick={() => setEditingId(meetup.id)}
+                    >
+                      <Pencil size={15} />
+                    </button>
+                    <button type="button" className="danger-action" aria-label={`${meetup.title} 삭제`} onClick={() => onDelete(meetup.id)}>
+                      <Trash2 size={15} />
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </article>

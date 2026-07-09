@@ -187,6 +187,7 @@ function App() {
     resetParticipantPassword,
     rotateOwnerLink,
     transferOwner,
+    updatePaymentGuide,
     updateShareSetting,
   } = useOwnerManagementActions({
     activeParticipants,
@@ -407,8 +408,9 @@ function App() {
 
   if (!isGroupRoute(group)) {
     return (
-      <HomeScreen
+        <HomeScreen
         draft={homeDraft}
+        entryError={entryError}
         ownerLoginDraft={ownerLoginDraft}
         ownerLoginError={ownerLoginError}
         calendarCells={buildCalendarCells(homeDraft.month)}
@@ -532,6 +534,7 @@ function App() {
             />
           ) : session.view === 'ledger' ? (
             <LedgerView
+              copied={copied}
               group={group}
               activeParticipants={activeParticipants}
               activeTab={session.ledgerTab}
@@ -546,6 +549,7 @@ function App() {
               onAddIncome={addIncome}
               onAddExpense={addExpense}
               onChangeTab={changeLedgerTab}
+              onCopyPaymentGuide={(value) => copyLink('paymentGuide', value)}
               onDeleteDue={deleteDue}
               onDeleteIncome={deleteIncome}
               onDeleteExpense={deleteExpense}
@@ -573,6 +577,7 @@ function App() {
               onRenameGroup={renameGroup}
               onRotateOwnerLink={rotateOwnerLink}
               onTransferOwner={transferOwner}
+              onUpdatePaymentGuide={updatePaymentGuide}
               onUpdateShareSetting={updateShareSetting}
               selfParticipantId={participant.id}
               treasurerParticipant={treasurerParticipant}

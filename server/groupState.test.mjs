@@ -21,6 +21,7 @@ function makeRow(overrides = {}) {
       name: 'Test Group',
       month: '2024-01',
       settings: { canTreasurerCopyMemberLink: true, canMembersCopyMemberLink: true },
+      paymentGuide: { bankName: '', accountNumber: '', accountHolder: '', memo: '' },
       blockedNicknameKeys: [],
       participants: [{ id: 'p1', nickname: 'Member', color: '#a9c7e8' }],
       availability: [],
@@ -73,6 +74,7 @@ describe('normalizeState', () => {
     const row = makeRow()
     const state = JSON.parse(row.state)
     state.settings = undefined
+    state.paymentGuide = undefined
     state.blockedNicknameKeys = undefined
     state.incomes = undefined
     state.dueTargets = undefined
@@ -81,10 +83,31 @@ describe('normalizeState', () => {
     const normalized = normalizeState(row, state, 'owner')
 
     expect(normalized.settings).toEqual({ canTreasurerCopyMemberLink: true, canMembersCopyMemberLink: true })
+    expect(normalized.paymentGuide).toEqual({ bankName: '', accountNumber: '', accountHolder: '', memo: '' })
     expect(normalized.blockedNicknameKeys).toEqual([])
     expect(normalized.incomes).toEqual([])
     expect(normalized.dueTargets).toEqual([])
     expect(normalized.treasurerParticipantId).toBeUndefined()
+  })
+
+  it('normalizes payment guide text fields', () => {
+    const row = makeRow()
+    const state = JSON.parse(row.state)
+    state.paymentGuide = {
+      bankName: '  우리은행  ',
+      accountNumber: '  123-456  ',
+      accountHolder: '  총무  ',
+      memo: '  닉네임으로 입금  ',
+    }
+
+    const normalized = normalizeState(row, state, 'owner')
+
+    expect(normalized.paymentGuide).toEqual({
+      bankName: '우리은행',
+      accountNumber: '123-456',
+      accountHolder: '총무',
+      memo: '닉네임으로 입금',
+    })
   })
 })
 

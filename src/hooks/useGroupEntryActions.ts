@@ -120,11 +120,18 @@ export function useGroupEntryActions({
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     const name = String(data.get('groupName') ?? '').trim()
-    if (!name) return
+    if (!name) {
+      setEntryError('모임 이름을 입력해주세요.')
+      return
+    }
 
     const nickname = homeDraft.nickname.trim()
     const password = homeDraft.password
-    if (!nickname || password.trim().length < 4) return
+    if (!nickname || password.trim().length < 4) {
+      setEntryError('닉네임과 4자 이상 비밀번호를 입력해주세요.')
+      return
+    }
+    setEntryError(null)
     const firstParticipant: Participant = {
       id: newId(),
       nickname,

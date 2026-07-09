@@ -26,6 +26,7 @@ function makeBaseState(overrides = {}) {
     name: 'Test Group',
     month: '2024-01',
     settings: { canTreasurerCopyMemberLink: true, canMembersCopyMemberLink: true },
+    paymentGuide: { bankName: '', accountNumber: '', accountHolder: '', memo: '' },
     blockedNicknameKeys: [],
     participants: [makeParticipant('p1'), makeParticipant('p2')],
     availability: [],
@@ -280,6 +281,17 @@ describe('memberUpdateAllowed', () => {
     expect(memberUpdateAllowed(existing, next)).toBe(false)
   })
 
+  it('rejects payment guide changes', () => {
+    const existing = makeBaseState({
+      paymentGuide: { bankName: '', accountNumber: '', accountHolder: '', memo: '' },
+    })
+    const next = makeBaseState({
+      paymentGuide: { bankName: '은행', accountNumber: '123', accountHolder: '총무', memo: '회비' },
+    })
+
+    expect(memberUpdateAllowed(existing, next)).toBe(false)
+  })
+
   it('allows member-safe availability changes', () => {
     const existing = makeBaseState({
       availability: [makeAvailability('p1', '2024-01-01')],
@@ -349,6 +361,17 @@ describe('treasurerUpdateAllowed', () => {
     })
     const next = makeBaseState({
       settings: { canTreasurerCopyMemberLink: false, canMembersCopyMemberLink: true },
+    })
+
+    expect(treasurerUpdateAllowed(existing, next)).toBe(false)
+  })
+
+  it('rejects payment guide changes', () => {
+    const existing = makeBaseState({
+      paymentGuide: { bankName: '', accountNumber: '', accountHolder: '', memo: '' },
+    })
+    const next = makeBaseState({
+      paymentGuide: { bankName: '은행', accountNumber: '123', accountHolder: '총무', memo: '회비' },
     })
 
     expect(treasurerUpdateAllowed(existing, next)).toBe(false)

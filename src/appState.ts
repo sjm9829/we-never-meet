@@ -1,5 +1,5 @@
 import { currentMonth } from './lib/calendarUtils'
-import type { GroupState, LedgerTab, MemberDueTarget, Participant, Role, SessionState, View } from './groupTypes'
+import type { GroupState, LedgerTab, MemberDueTarget, Participant, PaymentGuide, Role, SessionState, View } from './groupTypes'
 import { isActiveParticipant } from './lib/participantUtils'
 
 export type SyncStatus = 'local' | 'loading' | 'synced' | 'syncing' | 'error'
@@ -22,6 +22,13 @@ export const krw = new Intl.NumberFormat('ko-KR', {
 })
 
 export const palette = ['#a9c7e8', '#e94b4b', '#e8b6d9', '#8fd39a', '#f3df8e', '#d8b4fe', '#80cbc4']
+
+export const emptyPaymentGuide: PaymentGuide = {
+  bankName: '',
+  accountNumber: '',
+  accountHolder: '',
+  memo: '',
+}
 
 export function newId() {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -50,6 +57,7 @@ export function createGroup(
       canTreasurerCopyMemberLink: true,
       canMembersCopyMemberLink: false,
     },
+    paymentGuide: emptyPaymentGuide,
     month,
     participants: firstParticipant ? [firstParticipant] : [],
     availability: firstParticipant
@@ -86,6 +94,12 @@ export function defaultGroup(): GroupState {
     settings: {
       canTreasurerCopyMemberLink: true,
       canMembersCopyMemberLink: true,
+    },
+    paymentGuide: {
+      bankName: '샘플은행',
+      accountNumber: '000-0000-0000',
+      accountHolder: '멤버 A',
+      memo: '회비 입금 뒤 닉네임을 메모에 남겨주세요.',
     },
     month: currentMonth(),
     participants,
@@ -138,11 +152,21 @@ export function withDefaultGroupFields(group: Partial<GroupState>): GroupState {
       ...base.settings,
       ...group.settings,
     },
+    paymentGuide: normalizePaymentGuide(group.paymentGuide),
     blockedNicknameKeys: group.blockedNicknameKeys ?? [],
     incomes: Array.isArray(group.incomes) ? group.incomes : [],
     dueTargets: normalizeDueTargets(group.dueTargets, group.participants ?? []),
   }
   return shouldResetExampleGroup(merged) ? defaultGroup() : merged
+}
+
+function normalizePaymentGuide(paymentGuide: Partial<PaymentGuide> | undefined): PaymentGuide {
+  return {
+    bankName: String(paymentGuide?.bankName ?? '').trim(),
+    accountNumber: String(paymentGuide?.accountNumber ?? '').trim(),
+    accountHolder: String(paymentGuide?.accountHolder ?? '').trim(),
+    memo: String(paymentGuide?.memo ?? '').trim(),
+  }
 }
 
 function shouldResetExampleGroup(group: Partial<GroupState>) {

@@ -17,7 +17,7 @@ import {
 } from '../appState'
 import { currentMonth } from '../lib/calendarUtils'
 import { markOwnerAccessNoticeSeen, ownerAccessNoticeKey, saveGroup, saveSession } from '../services/localPersistence'
-import type { GroupState, Participant, SessionState } from '../groupTypes'
+import type { GroupState, Participant, PaymentGuide, SessionState } from '../groupTypes'
 import { isActiveParticipant, normalizeNickname } from '../lib/participantUtils'
 
 export type PendingConfirmation = {
@@ -76,6 +76,14 @@ export function useOwnerManagementActions({
         ...group.settings,
         [field]: checked,
       },
+    })
+  }
+
+  function updatePaymentGuide(paymentGuide: PaymentGuide) {
+    if (!isOwner) return
+    persist({
+      ...group,
+      paymentGuide,
     })
   }
 
@@ -225,6 +233,7 @@ export function useOwnerManagementActions({
     resetParticipantPassword,
     rotateOwnerLink,
     transferOwner,
+    updatePaymentGuide,
     updateShareSetting,
   }
 }

@@ -269,6 +269,29 @@
   font-weight: 900;
 }
 
+.ledger-empty-state {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border: 1px dashed #cbd8d0;
+  border-radius: 8px;
+  background: #fbfcfa;
+}
+
+.ledger-empty-state strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 950;
+}
+
+.ledger-empty-state span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
 .entry-list {
   display: grid;
   gap: 8px;
@@ -340,7 +363,8 @@
 
 .entry-row-actions {
   display: grid;
-  grid-template-columns: repeat(2, 32px);
+  grid-auto-flow: column;
+  grid-auto-columns: 32px;
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
@@ -498,7 +522,7 @@
 }
 
 .meetup-entry-row {
-  grid-template-columns: minmax(0, 1fr) 70px;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .special-day-entry-row {

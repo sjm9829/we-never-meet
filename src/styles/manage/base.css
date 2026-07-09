@@ -35,12 +35,41 @@
   padding: 18px;
 }
 
-.manage-form label {
+.manage-form label,
+.payment-guide-form label {
   display: grid;
   gap: 8px;
   color: var(--muted);
   font-size: 13px;
   font-weight: 900;
+}
+
+.payment-guide-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 120px;
+  align-items: end;
+  gap: 10px;
+  padding: 0 18px 18px;
+}
+
+.payment-guide-title {
+  grid-column: 1 / -1;
+}
+
+.payment-guide-title h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 950;
+}
+
+.payment-guide-memo-field {
+  grid-column: 1 / -2;
+}
+
+.payment-guide-form .secondary-action {
+  min-height: 38px;
+  justify-content: center;
 }
 
 .settings-list {
@@ -57,6 +86,14 @@
 @media (max-width: 720px) {
   .settings-list {
     grid-template-columns: 1fr;
+  }
+
+  .payment-guide-form {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-guide-memo-field {
+    grid-column: auto;
   }
 
   .member-management-actions {

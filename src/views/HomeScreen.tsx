@@ -6,6 +6,7 @@ import type { HomeDraft, OwnerLoginDraft } from '../types/ui'
 
 function HomeScreen({
   draft,
+  entryError,
   ownerLoginDraft,
   ownerLoginError,
   calendarCells,
@@ -19,6 +20,7 @@ function HomeScreen({
   onToggleAvailability,
 }: {
   draft: HomeDraft
+  entryError: string | null
   ownerLoginDraft: OwnerLoginDraft
   ownerLoginError: string | null
   calendarCells: CalendarCell[]
@@ -81,6 +83,7 @@ function HomeScreen({
               <LockKeyhole size={16} />
               모임 만들기
             </button>
+            {entryError && <p className="form-error">{entryError}</p>}
           </form>
         </section>
 

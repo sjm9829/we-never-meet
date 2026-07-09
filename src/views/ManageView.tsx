@@ -3,6 +3,7 @@ import {
   Copy,
   Crown,
   KeyRound,
+  Landmark,
   LockKeyhole,
   ReceiptText,
   RefreshCw,
@@ -12,7 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import type { FormEvent } from 'react'
-import type { GroupState, Participant } from '../groupTypes'
+import type { GroupState, Participant, PaymentGuide } from '../groupTypes'
 import { Metric } from './viewShared'
 import { groupCodeLabel, isActiveParticipant, useMobileLayout } from './viewUtils'
 import { useManageDrafts } from '../hooks/useManageDrafts'
@@ -32,6 +33,7 @@ type ManageViewProps = {
   onRenameGroup: (event: FormEvent<HTMLFormElement>) => void
   onRotateOwnerLink: () => void
   onTransferOwner: (participant: Participant) => Promise<void>
+  onUpdatePaymentGuide: (paymentGuide: PaymentGuide) => void
   onUpdateShareSetting: (field: keyof GroupState['settings'], checked: boolean) => void
   selfParticipantId: string
   treasurerParticipant?: Participant
@@ -52,6 +54,7 @@ function ManageView({
   onRenameGroup,
   onRotateOwnerLink,
   onTransferOwner,
+  onUpdatePaymentGuide,
   onUpdateShareSetting,
   selfParticipantId,
   treasurerParticipant,
@@ -90,6 +93,17 @@ function ManageView({
     treasurerParticipant,
   })
 
+  function submitPaymentGuide(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    onUpdatePaymentGuide({
+      bankName: String(data.get('bankName') ?? '').trim(),
+      accountNumber: String(data.get('accountNumber') ?? '').trim(),
+      accountHolder: String(data.get('accountHolder') ?? '').trim(),
+      memo: String(data.get('memo') ?? '').trim(),
+    })
+  }
+
   return (
     <div className="screen-stack management-stack">
       <section className="metric-grid">
@@ -122,6 +136,32 @@ function ManageView({
             <button type="submit" className="primary-action">
               <CheckCircle2 size={16} />
               이름 변경
+            </button>
+          </form>
+          <form className="payment-guide-form" key={JSON.stringify(group.paymentGuide)} onSubmit={submitPaymentGuide}>
+            <div className="section-title payment-guide-title">
+              <Landmark size={17} />
+              <h4>납부 안내</h4>
+            </div>
+            <label>
+              은행
+              <input name="bankName" placeholder="예: 카카오뱅크" defaultValue={group.paymentGuide.bankName} />
+            </label>
+            <label>
+              계좌번호
+              <input name="accountNumber" placeholder="계좌번호" defaultValue={group.paymentGuide.accountNumber} />
+            </label>
+            <label>
+              예금주
+              <input name="accountHolder" placeholder="예금주" defaultValue={group.paymentGuide.accountHolder} />
+            </label>
+            <label className="payment-guide-memo-field">
+              안내 문구
+              <input name="memo" placeholder="예: 입금자명은 닉네임으로 적어주세요." defaultValue={group.paymentGuide.memo} />
+            </label>
+            <button type="submit" className="secondary-action">
+              <CheckCircle2 size={16} />
+              안내 저장
             </button>
           </form>
           <div className="settings-list">
