@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { meetupLabel } from '../lib/calendarUtils'
+import { isMonth, meetupLabel } from '../lib/calendarUtils'
 import type { GroupState, LedgerTab, MeetupRecord, Participant, PaymentGuide } from '../groupTypes'
 import { MeetupEntryList, Metric } from './viewShared'
 import { useMobileLayout } from './viewUtils'
@@ -26,6 +26,18 @@ type LedgerTabDefinition = {
   id: LedgerTab
   label: string
   icon: ReactNode
+}
+
+type LedgerFormErrorKey = 'due' | 'bulkDue' | 'income' | 'expense' | 'meetup'
+
+type LedgerFormErrors = Record<LedgerFormErrorKey, string | null>
+
+const emptyLedgerFormErrors: LedgerFormErrors = {
+  due: null,
+  bulkDue: null,
+  income: null,
+  expense: null,
+  meetup: null,
 }
 
 const LEDGER_TABS: LedgerTabDefinition[] = [
@@ -134,6 +146,7 @@ function LedgerView({
 }) {
   const [isDueDetailOpen, setIsDueDetailOpen] = useState(false)
   const [isDueTargetDialogOpen, setIsDueTargetDialogOpen] = useState(false)
+  const [formErrors, setFormErrors] = useState<LedgerFormErrors>(emptyLedgerFormErrors)
   const isMobileLayout = useMobileLayout()
   const {
     activeDueFilterCount,
@@ -180,6 +193,117 @@ function LedgerView({
     const summary = expenseTotalByMeetupId.get(meetup.id)
     if (!summary) return '연결된 사용내역 없음'
     return `사용내역 ${summary.count}건 · ${krw.format(summary.total)}`
+  }
+
+  function setFormError(key: LedgerFormErrorKey, message: string | null) {
+    setFormErrors((errors) => ({ ...errors, [key]: message }))
+  }
+
+  function submitDue(event: FormEvent<HTMLFormElement>) {
+    const data = new FormData(event.currentTarget)
+    const participantId = String(data.get('participantId') ?? '')
+    const amount = Number(data.get('amount') ?? 0)
+    if (!participantId) {
+      event.preventDefault()
+      setFormError('due', '멤버를 선택하세요.')
+      return
+    }
+    if (amount <= 0) {
+      event.preventDefault()
+      setFormError('due', '금액을 입력하세요.')
+      return
+    }
+    setFormError('due', null)
+    onAddDue(event)
+  }
+
+  function submitBulkDues(event: FormEvent<HTMLFormElement>) {
+    const data = new FormData(event.currentTarget)
+    const participantIds = data.getAll('participantIds').map(String).filter(Boolean)
+    const amount = Number(data.get('amount') ?? 0)
+    const startMonth = String(data.get('startMonth') ?? '').trim()
+    const endMonth = String(data.get('endMonth') ?? '').trim()
+    if (participantIds.length === 0) {
+      event.preventDefault()
+      setFormError('bulkDue', '등록할 멤버를 선택하세요.')
+      return
+    }
+    if (!isMonth(startMonth) || !isMonth(endMonth)) {
+      event.preventDefault()
+      setFormError('bulkDue', '시작 월과 종료 월을 선택하세요.')
+      return
+    }
+    if (startMonth > endMonth) {
+      event.preventDefault()
+      setFormError('bulkDue', '종료 월은 시작 월 이후여야 합니다.')
+      return
+    }
+    if (amount <= 0) {
+      event.preventDefault()
+      setFormError('bulkDue', '금액을 입력하세요.')
+      return
+    }
+    setFormError('bulkDue', null)
+    onAddBulkDues(event)
+  }
+
+  function submitIncome(event: FormEvent<HTMLFormElement>) {
+    const data = new FormData(event.currentTarget)
+    const amount = Number(data.get('amount') ?? 0)
+    if (amount <= 0) {
+      event.preventDefault()
+      setFormError('income', '금액을 입력하세요.')
+      return
+    }
+    setFormError('income', null)
+    onAddIncome(event)
+  }
+
+  function submitExpense(event: FormEvent<HTMLFormElement>) {
+    const data = new FormData(event.currentTarget)
+    const payerName = String(data.get('payerName') ?? '').trim()
+    const amount = Number(data.get('amount') ?? 0)
+    const category = String(data.get('category') ?? '').trim()
+    const selectedSplitIds = data.getAll('splitParticipantIds').map(String).filter(Boolean)
+    if (activeParticipants.length === 0) {
+      event.preventDefault()
+      setFormError('expense', '정산할 멤버가 없습니다.')
+      return
+    }
+    if (!payerName) {
+      event.preventDefault()
+      setFormError('expense', '결제자를 선택하세요.')
+      return
+    }
+    if (amount <= 0) {
+      event.preventDefault()
+      setFormError('expense', '금액을 입력하세요.')
+      return
+    }
+    if (!category) {
+      event.preventDefault()
+      setFormError('expense', '분류를 입력하세요.')
+      return
+    }
+    if (selectedSplitIds.length === 0) {
+      event.preventDefault()
+      setFormError('expense', '정산 대상을 한 명 이상 선택하세요.')
+      return
+    }
+    setFormError('expense', null)
+    onAddExpense(event)
+  }
+
+  function submitMeetup(event: FormEvent<HTMLFormElement>) {
+    const data = new FormData(event.currentTarget)
+    const title = String(data.get('title') ?? '').trim()
+    if (!title) {
+      event.preventDefault()
+      setFormError('meetup', '모임 이름을 입력하세요.')
+      return
+    }
+    setFormError('meetup', null)
+    onCreateMeetup(event)
   }
 
   return (
@@ -337,17 +461,20 @@ function LedgerView({
             <LedgerDueTools
               activeDueFilterCount={activeDueFilterCount}
               activeParticipants={activeParticipants}
+              bulkDueFormError={formErrors.bulkDue}
               canManageLedger={canManageLedger}
+              dueFormError={formErrors.due}
               dueFilters={dueFilters}
               filteredIncomeEntryCount={filteredIncomeEntryCount}
+              incomeFormError={formErrors.income}
               isMobileLayout={isMobileLayout}
               participants={group.participants}
               resetDueFilters={resetDueFilters}
               setDueFilters={setDueFilters}
               totalIncomeEntryCount={totalIncomeEntryCount}
-              onAddBulkDues={onAddBulkDues}
-              onAddDue={onAddDue}
-              onAddIncome={onAddIncome}
+              onAddBulkDues={submitBulkDues}
+              onAddDue={submitDue}
+              onAddIncome={submitIncome}
             />
             <p className="ledger-result-summary">
               납부내역 {filteredDues.length}건
@@ -376,9 +503,10 @@ function LedgerView({
             {canManageLedger && (
               <ExpenseEntryForm
                 activeParticipants={activeParticipants}
+                formError={formErrors.expense}
                 recentMeetups={recentMeetups}
                 isMobileLayout={isMobileLayout}
-                onSubmit={onAddExpense}
+                onSubmit={submitExpense}
               />
             )}
             <div className="ledger-tools-row ledger-tools-row-single">
@@ -503,7 +631,7 @@ function LedgerView({
                   <CalendarPlus size={15} />
                   기록 추가
                 </summary>
-                <form className="record-form ledger-record-form" onSubmit={onCreateMeetup}>
+                <form className="record-form ledger-record-form" onSubmit={submitMeetup}>
                   <label className="ledger-mobile-field">
                     <span>모임 이름</span>
                     <input name="title" placeholder="모임 이름" />
@@ -524,6 +652,7 @@ function LedgerView({
                     <CalendarPlus size={16} />
                     기록 추가
                   </button>
+                  {formErrors.meetup && <p className="form-error ledger-form-error">{formErrors.meetup}</p>}
                 </form>
               </details>
             )}

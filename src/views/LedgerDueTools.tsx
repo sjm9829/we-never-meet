@@ -11,9 +11,12 @@ type DueToolPanel = 'bulk' | 'income' | 'filters' | null
 export function LedgerDueTools({
   activeDueFilterCount,
   activeParticipants,
+  bulkDueFormError,
   canManageLedger,
+  dueFormError,
   dueFilters,
   filteredIncomeEntryCount,
+  incomeFormError,
   isMobileLayout,
   participants,
   resetDueFilters,
@@ -25,9 +28,12 @@ export function LedgerDueTools({
 }: {
   activeDueFilterCount: number
   activeParticipants: Participant[]
+  bulkDueFormError: string | null
   canManageLedger: boolean
+  dueFormError: string | null
   dueFilters: DueLedgerFilters
   filteredIncomeEntryCount: number
+  incomeFormError: string | null
   isMobileLayout: boolean
   participants: Participant[]
   resetDueFilters: () => void
@@ -83,6 +89,7 @@ export function LedgerDueTools({
                 납부 추가
               </button>
             </div>
+            {dueFormError && <p className="form-error ledger-form-error">{dueFormError}</p>}
           </form>
         </details>
       )}
@@ -164,6 +171,7 @@ export function LedgerDueTools({
                 일괄 추가
               </button>
             </div>
+            {bulkDueFormError && <p className="form-error ledger-form-error">{bulkDueFormError}</p>}
           </form>
         </section>
       )}
@@ -190,6 +198,7 @@ export function LedgerDueTools({
               <CheckCircle2 size={16} />
               수입 추가
             </button>
+            {incomeFormError && <p className="form-error ledger-form-error">{incomeFormError}</p>}
           </form>
         </section>
       )}

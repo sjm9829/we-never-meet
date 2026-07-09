@@ -72,6 +72,12 @@
   justify-content: center;
 }
 
+.payment-guide-status {
+  grid-column: 1 / -1;
+  color: var(--success);
+  font-weight: 900;
+}
+
 .settings-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

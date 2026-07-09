@@ -71,6 +71,10 @@
   display: contents;
 }
 
+.ledger-form-error {
+  grid-column: 1 / -1;
+}
+
 .ledger-mobile-field > span {
   display: none;
 }

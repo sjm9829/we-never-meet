@@ -12,6 +12,7 @@ import {
   UsersRound,
   X,
 } from 'lucide-react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { GroupState, Participant, PaymentGuide } from '../groupTypes'
 import { Metric } from './viewShared'
@@ -60,6 +61,7 @@ function ManageView({
   treasurerParticipant,
 }: ManageViewProps) {
   const mobileSectionOpen = useMobileLayout() ? undefined : true
+  const [paymentGuideStatus, setPaymentGuideStatus] = useState<'idle' | 'saved'>('idle')
   const treasurerModeLabel = treasurerParticipant ? '분리' : '통합'
   const treasurerModeCaption = treasurerParticipant ? `${treasurerParticipant.nickname} 담당` : '모임장이 총무도 함께 담당'
   const {
@@ -102,6 +104,7 @@ function ManageView({
       accountHolder: String(data.get('accountHolder') ?? '').trim(),
       memo: String(data.get('memo') ?? '').trim(),
     })
+    setPaymentGuideStatus('saved')
   }
 
   return (
@@ -138,7 +141,12 @@ function ManageView({
               이름 변경
             </button>
           </form>
-          <form className="payment-guide-form" key={JSON.stringify(group.paymentGuide)} onSubmit={submitPaymentGuide}>
+          <form
+            className="payment-guide-form"
+            key={JSON.stringify(group.paymentGuide)}
+            onSubmit={submitPaymentGuide}
+            onChange={() => setPaymentGuideStatus('idle')}
+          >
             <div className="section-title payment-guide-title">
               <Landmark size={17} />
               <h4>납부 안내</h4>
@@ -163,6 +171,7 @@ function ManageView({
               <CheckCircle2 size={16} />
               안내 저장
             </button>
+            {paymentGuideStatus === 'saved' && <small className="payment-guide-status">납부 안내를 저장했습니다.</small>}
           </form>
           <div className="settings-list">
             <div className="group-code-card">

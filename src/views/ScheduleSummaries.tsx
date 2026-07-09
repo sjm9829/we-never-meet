@@ -6,6 +6,7 @@ export type DateRecommendation = {
   weekday: number
   availableMembers: Participant[]
   isAllAvailable: boolean
+  isPreferredDay: boolean
 }
 
 export function BestDateSummary({
@@ -31,6 +32,8 @@ export function BestDateSummary({
               <strong>{formatKoreanMonthDay(recommendation.date, recommendation.weekday)}</strong>
               {index === 0 ? (
                 <em>{recommendation.isAllAvailable ? '최대 · 전원 가능' : `최대 · ${recommendation.availableMembers.length}명`}</em>
+              ) : recommendation.isPreferredDay ? (
+                <em>{recommendation.isAllAvailable ? '전원 가능 · 선호일' : `${recommendation.availableMembers.length}명 · 선호일`}</em>
               ) : recommendation.isAllAvailable ? (
                 <em>전원 가능</em>
               ) : (

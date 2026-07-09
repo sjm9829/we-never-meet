@@ -221,9 +221,15 @@ function ScheduleView({
           weekday: cell.weekday,
           availableMembers: availableParticipantsForDate(group, cell.date),
           isAllAvailable: activeParticipantCount > 0 && availableParticipantsForDate(group, cell.date).length === activeParticipantCount,
+          isPreferredDay: cell.weekday === 0 || cell.weekday === 6 || specialDaysForDate(group.specialDays, cell.date).length > 0,
         }))
         .filter((candidate) => candidate.availableMembers.length > 0)
-        .sort((left, right) => right.availableMembers.length - left.availableMembers.length || left.date.localeCompare(right.date))
+        .sort(
+          (left, right) =>
+            right.availableMembers.length - left.availableMembers.length ||
+            Number(right.isPreferredDay) - Number(left.isPreferredDay) ||
+            left.date.localeCompare(right.date),
+        )
         .slice(0, 3),
     [activeParticipantCount, calendarCells, group],
   )

@@ -5,15 +5,19 @@ import type { MeetupRecord, Participant } from '../groupTypes'
 
 export function ExpenseEntryForm({
   activeParticipants,
+  formError,
   recentMeetups,
   isMobileLayout,
   onSubmit,
 }: {
   activeParticipants: Participant[]
+  formError: string | null
   recentMeetups: MeetupRecord[]
   isMobileLayout: boolean
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }) {
+  const defaultPayerName = activeParticipants[0]?.nickname ?? ''
+
   return (
     <details className="ledger-entry-collapsible expense-entry-collapsible" open={isMobileLayout ? undefined : true}>
       <summary>
@@ -35,7 +39,17 @@ export function ExpenseEntryForm({
         </label>
         <label className="ledger-mobile-field">
           <span>결제자</span>
-          <input name="payerName" placeholder="결제자" />
+          <select name="payerName" defaultValue={defaultPayerName} disabled={activeParticipants.length === 0}>
+            {activeParticipants.length === 0 ? (
+              <option value="">멤버 없음</option>
+            ) : (
+              activeParticipants.map((member) => (
+                <option key={member.id} value={member.nickname}>
+                  {member.nickname}
+                </option>
+              ))
+            )}
+          </select>
         </label>
         <label className="ledger-mobile-field ledger-field-wide">
           <span>연결 모임</span>
@@ -77,6 +91,7 @@ export function ExpenseEntryForm({
             사용 추가
           </button>
         </div>
+        {formError && <p className="form-error ledger-form-error">{formError}</p>}
       </form>
     </details>
   )

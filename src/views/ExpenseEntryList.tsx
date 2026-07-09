@@ -64,6 +64,7 @@ export function ExpenseEntryList({
   const visibleRows = rows.slice(0, visibleCount)
   const hiddenCount = Math.max(rows.length - visibleRows.length, 0)
   const sortedMeetups = useMemo(() => sortMeetupsByRecentDate(meetups), [meetups])
+  const activeParticipantNames = useMemo(() => activeParticipants.map((member) => member.nickname), [activeParticipants])
 
   function submitEdit(event: FormEvent<HTMLFormElement>, id: string) {
     event.preventDefault()
@@ -94,7 +95,20 @@ export function ExpenseEntryList({
             <input name="date" type="date" defaultValue={entry.date} />
             <input name="amount" type="number" min="0" step="1" defaultValue={entry.amount} />
             <input name="category" placeholder="분류" defaultValue={entry.category} />
-            <input name="payerName" placeholder="결제자" defaultValue={entry.payerName} />
+            <select name="payerName" defaultValue={entry.payerName} aria-label="결제자">
+              {!activeParticipantNames.includes(entry.payerName) && entry.payerName && (
+                <option value={entry.payerName}>{entry.payerName}</option>
+              )}
+              {activeParticipants.length === 0 ? (
+                <option value="">멤버 없음</option>
+              ) : (
+                activeParticipants.map((member) => (
+                  <option key={member.id} value={member.nickname}>
+                    {member.nickname}
+                  </option>
+                ))
+              )}
+            </select>
             <select name="meetupId" defaultValue={entry.meetupId ?? ''} aria-label="연결할 모임">
               <option value="">모임 선택 안함</option>
               {sortedMeetups.map((meetup) => (
