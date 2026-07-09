@@ -208,6 +208,8 @@ export async function saveRemoteMemberNote(
 
 export function participantPasswordErrorLabel(error: unknown) {
   const message = error instanceof Error ? error.message : String(error)
+  if (message.includes('owner access required')) return '모임장 권한을 다시 확인해주세요.'
+  if (message.includes('nickname already in use')) return '이미 사용 중인 닉네임입니다.'
   if (message.includes('invalid nickname password')) return '닉네임 비밀번호가 맞지 않습니다.'
   if (message.includes('owner credentials invalid')) return '모임 코드, 닉네임, 비밀번호를 확인해주세요.'
   if (message.includes('too many owner login attempts')) return '시도가 많습니다. 잠시 뒤 다시 시도해주세요.'

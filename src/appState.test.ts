@@ -252,6 +252,36 @@ describe('routeFromHash', () => {
     expect(session.view).toBe('manage')
   })
 
+  it('preserves saved participantId when shareId matches', () => {
+    const group = defaultGroup()
+    const savedSession: SessionState = {
+      shareId: group.shareId,
+      role: 'member',
+      participantId: 'saved-participant-id',
+      view: 'schedule',
+      ledgerTab: 'dues',
+      selectedMonth: currentMonth(),
+    }
+    installWindowStub({}, `#g/${group.shareId}/${group.memberKey}/schedule`)
+    const session = routeFromHash(group, savedSession)
+    expect(session.participantId).toBe('saved-participant-id')
+  })
+
+  it('clears saved participantId when shareId does not match', () => {
+    const group = defaultGroup()
+    const savedSession: SessionState = {
+      shareId: 'different-share-id',
+      role: 'member',
+      participantId: 'saved-participant-id',
+      view: 'schedule',
+      ledgerTab: 'dues',
+      selectedMonth: currentMonth(),
+    }
+    installWindowStub({}, `#g/${group.shareId}/${group.memberKey}/schedule`)
+    const session = routeFromHash(group, savedSession)
+    expect(session.participantId).toBeUndefined()
+  })
+
 })
 
 describe('withDefaultGroupFields', () => {
@@ -341,5 +371,56 @@ describe('withDefaultGroupFields', () => {
     } as Partial<GroupState>
     const result = withDefaultGroupFields(partial)
     expect(result.dueTargets).toEqual([])
+  })
+
+  it('fills missing paymentGuide with empty string fields', () => {
+    const partial = {
+      ...defaultGroup(),
+      paymentGuide: undefined,
+    } as Partial<GroupState>
+    const result = withDefaultGroupFields(partial)
+    expect(result.paymentGuide.bankName).toBe('')
+    expect(result.paymentGuide.accountNumber).toBe('')
+    expect(result.paymentGuide.accountHolder).toBe('')
+    expect(result.paymentGuide.memo).toBe('')
+  })
+
+  it('trims paymentGuide text fields', () => {
+    const partial = {
+      ...defaultGroup(),
+      paymentGuide: {
+        bankName: '  Bank  ',
+        accountNumber: '  123  ',
+        accountHolder: '  Name  ',
+        memo: '  Memo  ',
+      },
+    } as Partial<GroupState>
+    const result = withDefaultGroupFields(partial)
+    expect(result.paymentGuide.bankName).toBe('Bank')
+    expect(result.paymentGuide.accountNumber).toBe('123')
+    expect(result.paymentGuide.accountHolder).toBe('Name')
+    expect(result.paymentGuide.memo).toBe('Memo')
+  })
+
+  it('resets stale sample-group when participants have non-generic nickname', () => {
+    const partial = {
+      ...defaultGroup(),
+      participants: [
+        { id: 'p-a', nickname: 'John', color: '#a9c7e8' },
+      ],
+    } as Partial<GroupState>
+    const result = withDefaultGroupFields(partial)
+    expect(result.participants[0].nickname).toBe('멤버 A')
+  })
+
+  it('resets stale sample-group when special days include birthday', () => {
+    const partial = {
+      ...defaultGroup(),
+      specialDays: [
+        { id: 's-1', date: '2026-06-18', title: '멤버 A 생일', place: '', memo: '', repeatsYearly: false },
+      ],
+    } as Partial<GroupState>
+    const result = withDefaultGroupFields(partial)
+    expect(result.specialDays[0].title).toBe('샘플 기념일')
   })
 })
