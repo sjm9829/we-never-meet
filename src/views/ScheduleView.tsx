@@ -23,7 +23,7 @@ import { ScheduleToolSections } from './ScheduleToolSections'
 import type { MobileScheduleTool, SpecialDayDraft } from '../types/ui'
 import { Metric } from './viewShared'
 import { today } from '../lib/calendarUtils'
-import { useMobileLayout } from './viewUtils'
+import { useMobileLayout } from '../hooks/useMobileLayout'
 import { BestDateSummary, CalendarDayMobileSummary } from './ScheduleSummaries'
 
 type AvailabilityDrag = {

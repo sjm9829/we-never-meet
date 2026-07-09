@@ -4,7 +4,7 @@ import type { FormEvent } from 'react'
 import { formatSpecialDaySummary } from '../lib/calendarUtils'
 import type { GroupState } from '../groupTypes'
 import { MeetupEntryList } from './viewShared'
-import { sortMeetupsByRecentDate } from './viewUtils'
+import { sortMeetupsByRecentDate } from '../lib/participantUtils'
 import type { SpecialDayDraft } from '../types/ui'
 
 type OpenRecordAddRow = 'specialDay' | 'meetup' | null

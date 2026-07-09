@@ -1,12 +1,4 @@
 import { useEffect, useState } from 'react'
-export {
-  activeTreasurerParticipant,
-  groupCodeLabel,
-  isActiveParticipant,
-  normalizeNickname,
-  participantLabel,
-  sortMeetupsByRecentDate,
-} from '../lib/participantUtils'
 
 export function useMobileLayout() {
   const [isMobileLayout, setIsMobileLayout] = useState(() => {

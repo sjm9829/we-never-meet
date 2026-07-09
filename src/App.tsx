@@ -28,7 +28,7 @@ import {
   saveGroup,
 } from './services/localPersistence'
 import type { SessionState } from './groupTypes'
-import HomeScreen from './views/HomeScreen'
+import HomeScreen from './components/screens/HomeScreen'
 import ScheduleView from './views/ScheduleView'
 import ManageView from './views/ManageView'
 import LedgerView from './views/LedgerView'

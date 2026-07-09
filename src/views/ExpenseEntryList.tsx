@@ -4,7 +4,8 @@ import type { FormEvent } from 'react'
 import { meetupLabel } from '../lib/calendarUtils'
 import type { ExpenseEntry, MeetupRecord, Participant } from '../groupTypes'
 import { summarizeExpenseSplit } from '../lib/ledgerUtils'
-import { sortMeetupsByRecentDate, useMobileLayout } from './viewUtils'
+import { sortMeetupsByRecentDate } from '../lib/participantUtils'
+import { useMobileLayout } from '../hooks/useMobileLayout'
 
 const krw = new Intl.NumberFormat('ko-KR', {
   style: 'currency',

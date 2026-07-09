@@ -2,7 +2,7 @@ import { CheckCircle2, Pencil, ReceiptText, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import type { MeetupRecord } from '../groupTypes'
-import { useMobileLayout } from './viewUtils'
+import { useMobileLayout } from '../hooks/useMobileLayout'
 
 export function Metric({
   icon,

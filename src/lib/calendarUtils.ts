@@ -69,6 +69,12 @@ export function formatShortDate(date: string) {
   return `${Number(month)}/${Number(day)}`
 }
 
+export function formatKoreanMonthDay(date: string, weekday: number) {
+  const [, month, day] = date.split('-')
+  const weekdayNames = ['일', '월', '화', '수', '목', '금', '토']
+  return `${Number(month)}월 ${Number(day)}일 (${weekdayNames[weekday]}요일)`
+}
+
 export function buildCalendarCells(month: string): CalendarCell[] {
   const [year, monthValue] = month.split('-').map(Number)
   const firstDate = new Date(year, monthValue - 1, 1)

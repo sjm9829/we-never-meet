@@ -4,7 +4,7 @@ import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import type { Participant } from '../groupTypes'
 import { currentMonth } from '../lib/calendarUtils'
 import type { DueLedgerFilters } from '../hooks/useLedgerFilters'
-import { participantLabel } from './viewUtils'
+import { participantLabel } from '../lib/participantUtils'
 
 type DueToolPanel = 'bulk' | 'income' | 'filters' | null
 

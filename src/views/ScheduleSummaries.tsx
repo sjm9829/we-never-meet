@@ -1,5 +1,5 @@
 import type { MeetupRecord, Participant, SpecialDay } from '../groupTypes'
-import { formatKoreanMonthDay } from './scheduleDateFormat'
+import { formatKoreanMonthDay } from '../lib/calendarUtils'
 
 export type DateRecommendation = {
   date: string

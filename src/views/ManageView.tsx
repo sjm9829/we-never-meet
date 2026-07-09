@@ -16,7 +16,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { GroupState, Participant, PaymentGuide } from '../groupTypes'
 import { Metric } from './viewShared'
-import { groupCodeLabel, isActiveParticipant, useMobileLayout } from './viewUtils'
+import { groupCodeLabel, isActiveParticipant } from '../lib/participantUtils'
+import { useMobileLayout } from '../hooks/useMobileLayout'
 import { useManageDrafts } from '../hooks/useManageDrafts'
 
 type ManageViewProps = {

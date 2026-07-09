@@ -1,6 +1,6 @@
 import type { CalendarCell } from '../lib/calendarUtils'
+import { formatKoreanMonthDay } from '../lib/calendarUtils'
 import type { MeetupRecord, Participant, SpecialDay } from '../groupTypes'
-import { formatKoreanMonthDay } from './scheduleDateFormat'
 
 export function MobileDateDetail({
   cell,

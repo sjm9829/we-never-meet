@@ -3,7 +3,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Participant } from '../groupTypes'
 import type { IncomeLedgerRow } from '../types/ui'
-import { participantLabel, useMobileLayout } from './viewUtils'
+import { participantLabel } from '../lib/participantUtils'
+import { useMobileLayout } from '../hooks/useMobileLayout'
 
 const krw = new Intl.NumberFormat('ko-KR', {
   style: 'currency',
