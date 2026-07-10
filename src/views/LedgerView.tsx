@@ -264,6 +264,7 @@ function LedgerView({
     const payerName = String(data.get('payerName') ?? '').trim()
     const amount = Number(data.get('amount') ?? 0)
     const category = String(data.get('category') ?? '').trim()
+    const date = String(data.get('date') ?? '').trim()
     const selectedSplitIds = data.getAll('splitParticipantIds').map(String).filter(Boolean)
     if (activeParticipants.length === 0) {
       event.preventDefault()
@@ -273,6 +274,11 @@ function LedgerView({
     if (!payerName) {
       event.preventDefault()
       setFormError('expense', '결제자를 선택하세요.')
+      return
+    }
+    if (!date) {
+      event.preventDefault()
+      setFormError('expense', '날짜를 선택하세요.')
       return
     }
     if (amount <= 0) {
