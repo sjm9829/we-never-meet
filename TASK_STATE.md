@@ -1,7 +1,7 @@
 # We Never Meet Server DB Activation
 
-Status: server static hosting active; local SQLite DB live; near-realtime sync active; nickname password auth active; manual DB backup ready; daily backup timer active; write transactions hardened; expense split participant capture live; owner multi-room switching fixed; visible switch button live; realtime reopen regression fixed; profile rename and local month navigation live; refactor loop slice 1A landed
-Updated: 2026-07-08
+Status: operations/maintenance stage active; server static hosting active; local SQLite DB live; near-realtime sync active; nickname password auth active; manual DB backup ready; daily backup timer active; write transactions hardened; expense split participant capture live; owner multi-room switching fixed; visible switch button live; realtime reopen regression fixed; profile rename and local month navigation live
+Updated: 2026-07-12
 
 ## Current State
 
@@ -74,6 +74,24 @@ Updated: 2026-07-08
 - Expense split participant picker verification passed with `npm test`, `npm run lint`, `npm run build`, and Playwright desktop/mobile screenshots in `.artifacts/expense-split-*-clear.png`.
 - On 2026-07-08: `npm run test` passed, `npm run lint` passed, `npm run build` passed.
 - On 2026-07-09: product decision recorded by 정민님: do not provide a settlement result table or transfer guide in this project loop. Treat settlement-table/transfer-guide suggestions as excluded scope unless explicitly reopened.
+- On 2026-07-12: operations transition checklist passed:
+  - `npm run test`: 11 files / 157 tests passed.
+  - `npm run lint`: passed.
+  - `npm run build:verify`: passed without touching live `dist/`.
+  - `we-never-meet.service`: active.
+  - `we-never-meet-backup.timer`: active; next run scheduled for 2026-07-13 03:30 KST.
+  - Latest backup manifest `data/backups/we-never-meet-20260711T183027Z.json` has `integrity: ok`.
+  - `https://wnm.jmlab.dev/`: HTTP 200 with `X-Served-By: we-never-meet-static`.
+
+## Operations Mode
+
+- Stop continuous improvement-task discovery loops by default.
+- Open a new maintenance loop only for a user-reported issue, repeated live friction, failed verification, security/dependency update, backup/service health failure, or explicit product request from 정민님.
+- Keep relational DB migration as a separate approval-gated migration project.
+- Keep Phase 4, settlement result table, and transfer guide out of scope unless explicitly reopened.
+- For routine maintenance, verify with `npm run test`, `npm run lint`, and `npm run build:verify`.
+- For UI-visible changes, add Playwright desktop/mobile screenshot verification before reporting done.
+- For deployments, use `npm run server:deploy` only after the relevant local checks pass and no migration/permission/security approval gate is open.
 
 ## Server Hosting
 
@@ -102,9 +120,10 @@ Updated: 2026-07-08
 
 ## Next Action
 
-1. Keep using newly generated links for real rooms.
-2. Monitor `we-never-meet.service` logs if sync errors appear.
-3. Maintenance track: auth and HTTP utility tests are added; continue with appState tests only as a later maintenance slice.
-4. Treat relational DB migration as a separate approval-gated migration project.
-5. Do not prioritize Phase 4 or new feature work in this maintenance loop.
-6. Excluded scope: settlement result table / transfer guide.
+1. Operate the current production service.
+2. Keep using newly generated links for real rooms.
+3. Monitor `we-never-meet.service` logs only when sync errors or user reports appear.
+4. Treat handler-level tests as maintenance backlog, not an active blocker.
+5. Treat relational DB migration as a separate approval-gated migration project.
+6. Do not prioritize Phase 4 or new feature work in this maintenance loop.
+7. Excluded scope: settlement result table / transfer guide.
