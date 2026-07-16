@@ -40,7 +40,7 @@ export function formatSpecialDaySummary(specialDay: SpecialDay) {
   return parts.join(' · ')
 }
 
-export function calendarDayClass(cell: CalendarCell, selected: boolean, isTopRecommendation: boolean) {
+export function calendarDayClass(cell: CalendarCell, selected: boolean, isTopRecommendation: boolean, isToday = false) {
   return [
     'calendar-day',
     selected ? 'selected' : '',
@@ -48,6 +48,7 @@ export function calendarDayClass(cell: CalendarCell, selected: boolean, isTopRec
     cell.holidayName || cell.weekday === 0 ? 'holiday' : '',
     cell.weekday === 6 ? 'saturday' : '',
     isTopRecommendation ? 'is-top-recommendation' : '',
+    isToday ? 'today' : '',
   ]
     .filter(Boolean)
     .join(' ')

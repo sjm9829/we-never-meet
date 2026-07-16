@@ -315,7 +315,7 @@ function ScheduleView({
                   type="button"
                   key={cell.date}
                   data-calendar-date={cell.date}
-                  className={calendarDayClass(cell, checked, isTopRecommendation)}
+                  className={calendarDayClass(cell, checked, isTopRecommendation, cell.date === today())}
                   onClick={() => clickCalendarDay(cell.date)}
                   onPointerDown={(event) => startAvailabilityDrag(event, cell.date, checked)}
                   title={dateTitle(cell, specialDays, meetups)}
