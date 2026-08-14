@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { serveStaticFile } from './server/staticFiles.mjs'
 import { openDatabase } from './server/database.mjs'
@@ -13,6 +13,7 @@ import { createSocketUpgradeHandler } from './server/socketUpgradeHandler.mjs'
 import { createApiHandler } from './server/apiHandler.mjs'
 import { accessKeyFromRequest, headerValue, readJson, sendJson } from './server/httpUtils.mjs'
 import { createGroupStreamHub, sendStreamEvent } from './server/groupStreams.mjs'
+import { databaseHealth } from './server/health.mjs'
 import {
   memberUpdateAllowed,
   mergeMemberState,
@@ -33,8 +34,9 @@ import {
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const distDir = resolve(root, 'dist')
-const dataDir = resolve(root, 'data')
-const dbPath = process.env.WNM_DB_PATH ? resolve(process.env.WNM_DB_PATH) : resolve(dataDir, 'we-never-meet.sqlite')
+const defaultDataDir = resolve(root, 'data')
+const dbPath = process.env.WNM_DB_PATH ? resolve(process.env.WNM_DB_PATH) : resolve(defaultDataDir, 'we-never-meet.sqlite')
+const dataDir = process.env.WNM_DB_PATH ? dirname(dbPath) : defaultDataDir
 const host = process.env.HOST ?? '0.0.0.0'
 const port = Number(process.env.PORT ?? 5173)
 const palette = ['#a9c7e8', '#e94b4b', '#e8b6d9', '#8fd39a', '#f3df8e', '#d8b4fe', '#80cbc4']
@@ -170,6 +172,20 @@ const handleApi = createApiHandler({
 })
 
 const server = createServer(async (request, response) => {
+  if (new URL(request.url ?? '/', 'http://localhost').pathname === '/healthz') {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      sendJson(response, 405, { ok: false, error: 'method_not_allowed' })
+      return
+    }
+    try {
+      const health = databaseHealth(db)
+      sendJson(response, health.ok ? 200 : 503, health)
+    } catch {
+      sendJson(response, 503, { ok: false, dataReady: false })
+    }
+    return
+  }
+
   if (request.url?.startsWith('/api/')) {
     await handleApi(request, response)
     return

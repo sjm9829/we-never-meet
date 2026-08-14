@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "serve:dist": "node server.mjs",
+    "smoke:server": "node scripts/smoke-server.mjs",
     "server:backup": "node scripts/backup-db.mjs",
     "server:backup:install-timer": "bash scripts/install-backup-timer.sh",
     "server:deploy": "bash scripts/deploy-server.sh",

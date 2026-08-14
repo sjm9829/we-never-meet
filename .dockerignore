@@ -1,0 +1,11 @@
+.artifacts
+.env*
+.git
+.gitea
+data
+dist
+dist-verify
+node_modules
+test-results
+*.log
+*.local
