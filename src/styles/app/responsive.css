@@ -219,6 +219,12 @@
     box-shadow: none;
   }
 
+  .schedule-workspace .best-date-list button.is-top {
+    border-color: var(--accent);
+    background: #2563eb;
+    color: #fff;
+  }
+
   .schedule-workspace .best-date-list button strong,
   .schedule-workspace .best-date-list button span,
   .schedule-workspace .best-date-list button em {

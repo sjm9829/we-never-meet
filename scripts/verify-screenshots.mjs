@@ -12,6 +12,9 @@ const ROUTE = process.env.ROUTE || '/';
 const ARTIFACT_DIR = process.env.ARTIFACT_DIR || join(__dirname, '..', '.artifacts', 'screenshot-verify');
 const WAIT_FOR_SELECTOR = process.env.WAIT_FOR_SELECTOR || 'body';
 const AUTO_START_SERVER = process.env.AUTO_START_SERVER !== '0' && !process.env.BASE_URL;
+const sampleNow = new Date();
+const sampleMonth = `${sampleNow.getFullYear()}-${String(sampleNow.getMonth() + 1).padStart(2, '0')}`;
+const sampleDate = (day) => `${sampleMonth}-${String(day).padStart(2, '0')}`;
 
 const SAMPLE_GROUP = {
   name: '샘플 모임',
@@ -31,42 +34,43 @@ const SAMPLE_GROUP = {
     accountHolder: '멤버 A',
     memo: '회비 입금 뒤 닉네임을 메모에 남겨주세요.',
   },
-  month: '2026-06',
+  month: sampleMonth,
   participants: [
     { id: 'p-a', nickname: '멤버 A', color: '#a9c7e8' },
     { id: 'p-b', nickname: '멤버 B', color: '#8fd39a' },
     { id: 'p-c', nickname: '멤버 C', color: '#e94b4b' },
   ],
   blockedNicknameKeys: [],
-  availability: [
-    { id: 'a-1', participantId: 'p-a', date: '2026-06-12' },
-    { id: 'a-2', participantId: 'p-b', date: '2026-06-12' },
-    { id: 'a-3', participantId: 'p-c', date: '2026-06-13' },
-    { id: 'a-4', participantId: 'p-a', date: '2026-06-14' },
-  ],
+  availability: [12, 13, 14, 15].flatMap((day) =>
+    ['p-a', 'p-b', 'p-c'].map((participantId, index) => ({
+      id: `a-${day}-${index}`,
+      participantId,
+      date: sampleDate(day),
+    })),
+  ),
   meetups: [
     {
       id: 'm-1',
       title: '여름 모임',
-      date: '2026-06-12',
+      date: sampleDate(12),
       place: '장소 미정',
       memo: '날짜 먼저 맞추기',
     },
   ],
   dues: [
-    { id: 'd-1', participantId: 'p-a', amount: 10000, date: '2026-06-01', memo: '6월 회비' },
-    { id: 'd-2', participantId: 'p-b', amount: 10000, date: '2026-06-01', memo: '6월 회비' },
+    { id: 'd-1', participantId: 'p-a', amount: 10000, date: sampleDate(1), memo: '이번 달 회비' },
+    { id: 'd-2', participantId: 'p-b', amount: 10000, date: sampleDate(1), memo: '이번 달 회비' },
   ],
-  incomes: [{ id: 'i-1', amount: 320, date: '2026-06-03', memo: '통장 이자' }],
+  incomes: [{ id: 'i-1', amount: 320, date: sampleDate(3), memo: '통장 이자' }],
   dueTargets: [
     { participantId: 'p-a', monthlyAmount: 10000 },
     { participantId: 'p-b', monthlyAmount: 10000 },
     { participantId: 'p-c', monthlyAmount: 10000 },
   ],
   expenses: [
-    { id: 'e-1', payerName: '멤버 A', amount: 18000, date: '2026-06-02', category: '예약금', memo: '후보 장소 예약금', meetupId: 'm-1' },
+    { id: 'e-1', payerName: '멤버 A', amount: 18000, date: sampleDate(2), category: '예약금', memo: '후보 장소 예약금', meetupId: 'm-1' },
   ],
-  specialDays: [{ id: 's-1', date: '2026-06-18', title: '샘플 기념일', place: '샘플 장소', memo: '샘플 메모', repeatsYearly: true }],
+  specialDays: [{ id: 's-1', date: sampleDate(18), title: '샘플 기념일', place: '샘플 장소', memo: '샘플 메모', repeatsYearly: true }],
 }
 
 const CORE_SCREENS = [
@@ -200,6 +204,22 @@ async function verifyScreenshot(browser, viewport, screen, route, expectedText, 
     if (expectedText) {
       if (!bodyText.includes(expectedText)) {
         throw new Error(`Expected text "${expectedText}" not found in body`);
+      }
+    }
+
+    if (screen === 'schedule') {
+      const recommendationCount = await page.locator('.best-date-list button').count();
+      const tiedTopDateCount = await page.locator('.calendar-day.is-top-recommendation').count();
+      if (recommendationCount !== 4 || tiedTopDateCount !== 4) {
+        throw new Error(`Expected four tied recommendations, received buttons=${recommendationCount}, calendar=${tiedTopDateCount}`);
+      }
+      if (isMobile) {
+        const topButtonBackground = await page.locator('.best-date-list button.is-top').evaluate(
+          (element) => getComputedStyle(element).backgroundColor,
+        );
+        if (topButtonBackground !== 'rgb(37, 99, 235)') {
+          throw new Error(`Unexpected mobile top recommendation background: ${topButtonBackground}`);
+        }
       }
     }
 

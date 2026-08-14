@@ -17,6 +17,7 @@ import {
   weekdayToneClass,
   type CalendarCell,
 } from '../lib/calendarUtils'
+import { selectRecommendedDates } from '../lib/scheduleRecommendations'
 import type { GroupState, MemberNote, MeetupRecord, Participant, SpecialDay } from '../groupTypes'
 import { MobileDateDetail } from './ScheduleMobileDateDetail'
 import { ScheduleToolSections } from './ScheduleToolSections'
@@ -214,23 +215,24 @@ function ScheduleView({
   const ownAvailabilityCount = group.availability.filter((entry) => entry.participantId === participant.id && entry.date.startsWith(month)).length
   const recommendedDates = useMemo(
     () =>
-      calendarCells
-        .filter((cell) => cell.isCurrentMonth)
-        .map((cell) => ({
-          date: cell.date,
-          weekday: cell.weekday,
-          availableMembers: availableParticipantsForDate(group, cell.date),
-          isAllAvailable: activeParticipantCount > 0 && availableParticipantsForDate(group, cell.date).length === activeParticipantCount,
-          isPreferredDay: cell.weekday === 0 || cell.weekday === 6 || specialDaysForDate(group.specialDays, cell.date).length > 0,
-        }))
-        .filter((candidate) => candidate.availableMembers.length > 0)
-        .sort(
-          (left, right) =>
-            right.availableMembers.length - left.availableMembers.length ||
-            Number(right.isPreferredDay) - Number(left.isPreferredDay) ||
-            left.date.localeCompare(right.date),
-        )
-        .slice(0, 3),
+      selectRecommendedDates(
+        calendarCells
+          .filter((cell) => cell.isCurrentMonth)
+          .map((cell) => ({
+            date: cell.date,
+            weekday: cell.weekday,
+            availableMembers: availableParticipantsForDate(group, cell.date),
+            isAllAvailable: activeParticipantCount > 0 && availableParticipantsForDate(group, cell.date).length === activeParticipantCount,
+            isPreferredDay: cell.weekday === 0 || cell.weekday === 6 || specialDaysForDate(group.specialDays, cell.date).length > 0,
+          }))
+          .filter((candidate) => candidate.availableMembers.length > 0)
+          .sort(
+            (left, right) =>
+              right.availableMembers.length - left.availableMembers.length ||
+              Number(right.isPreferredDay) - Number(left.isPreferredDay) ||
+              left.date.localeCompare(right.date),
+          ),
+      ),
     [activeParticipantCount, calendarCells, group],
   )
   const topRecommendationDates = useMemo(() => {
