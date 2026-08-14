@@ -104,13 +104,13 @@ jobs:
           set -euo pipefail
           image="${{ secrets.REGISTRY_HOST }}/sjm9829/we-never-meet:${{ github.sha }}"
           data_dir="/srv/wtr/we-never-meet/data"
-          test -s "${data_dir}/we-never-meet.sqlite"
           docker run --rm --no-healthcheck \
             --user 0:0 \
             --read-only \
             --mount "type=bind,src=${data_dir},dst=/state" \
             -e WNM_DB_PATH=/state/we-never-meet.sqlite \
             "${image}" sh -ceu '
+              test -s /state/we-never-meet.sqlite
               node scripts/check-db.mjs
               test -w /state
               chown 1000:1000 /state /state/we-never-meet.sqlite
