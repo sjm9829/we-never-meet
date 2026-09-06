@@ -1,3 +1,4 @@
+# DEPRECATED 2026-09-06: superseded by the we-never-meet Docker container on k6-app (192.168.1.208:3033). Do not install. See ops/RUNBOOK.md.
 [Unit]
 Description=We Never Meet static web server
 After=network-online.target

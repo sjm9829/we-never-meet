@@ -1,5 +1,13 @@
 # SQLite Backup and Restore
 
+> **Current (since the 2026-08 WTR/k6 migration):** backups are produced by the
+> `we-never-meet-backup` Docker container on host `k6-app` (`192.168.1.208`), writing to
+> `/srv/wtr/we-never-meet/data/backups/` every day at `18:30 UTC` and keeping the newest 30 sets.
+> The database is `/srv/wtr/we-never-meet/data/we-never-meet.sqlite`, mounted into the container as
+> `/var/lib/we-never-meet`. Use the container commands in `ops/RUNBOOK.md` for routine work. The
+> `npm run server:backup` / systemd-timer instructions below describe the retired single-host setup
+> and are kept for history only.
+
 `data/we-never-meet.sqlite` is the production database for `wnm.jmlab.dev`.
 It contains room access keys and participant password hashes, so backups must
 stay private.
