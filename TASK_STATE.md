@@ -1,129 +1,131 @@
-# We Never Meet Server DB Activation
+# We Never Meet Server Operations
 
-Status: operations/maintenance stage active; server static hosting active; local SQLite DB live; near-realtime sync active; nickname password auth active; manual DB backup ready; daily backup timer active; write transactions hardened; expense split participant capture live; owner multi-room switching fixed; visible switch button live; realtime reopen regression fixed; profile rename and local month navigation live
-Updated: 2026-07-12
+Status: production active; runtime is Docker on the `k6-app` host, deployed through Gitea Actions;
+server SQLite persistence, nickname/password auth, realtime sync, and daily backups are live
+Updated: 2026-09-06
 
-## Current State
+## Current State (verified 2026-09-06)
 
-- Server-local SQLite persistence is implemented.
-- `wnm.jmlab.dev` now serves the built `dist/` output through `we-never-meet.service`.
-- The previous public Vite dev server exposure has been stopped.
-- Public URL returns `X-Served-By: we-never-meet-static` and no longer includes `@vite/client`.
-- DB file path: `data/we-never-meet.sqlite`.
-- Browser persistence API path: `/api/groups/:shareId`.
-- New rooms created after this deployment use server DB sync instead of seed-only sharing.
-- Older localStorage-only links are not automatically migrated.
-- Member routes preserve the member access key after nickname entry.
-- Calendar date cells show available participant names under the count.
-- Server writes merge availability to avoid stale browser saves dropping another person's choices.
-- Server pushes room updates through `/api/groups/:shareId/events` using SSE over fetch streams.
-- Browser tabs receive same-room updates without reload, with 30s polling fallback if the stream drops.
-- Empty calendar days no longer show `0명 가능`.
-- Main room UI uses top view tabs instead of a left navigation menu, giving the calendar more horizontal room.
-- Participant nickname passwords are stored server-side as salted PBKDF2 hashes in `participant_auth`.
-- Existing no-password nicknames are claimed on first successful password entry.
-- Calendar date cells now render all visible participant name chips instead of folding after four names with `+N`.
-- Public sample placeholders, default group data, and seed records have been anonymized to generic sample members.
-- Manual SQLite backup is available through `npm run server:backup`.
-- Backup files and manifests are written under private `data/backups/` with `0700` directory and `0600` file permissions.
-- Daily user-systemd backup timer is installed and active; check status with `systemctl --user status we-never-meet-backup.timer` and `journalctl --user -u we-never-meet-backup.service` when needed.
-- Owners can return to owner login from the management screen and switch between multiple rooms in the same browser session.
-- Logged-in users now have a visible header `모임 전환` button on every main view.
-- Browser session state is now also stored per room, keyed by `shareId`.
-- Late stream/create/login/member-note responses are guarded so they do not overwrite a different active room after switching.
-- Reopened rooms now retry realtime subscription after `loading` finishes, even when localStorage already had a participant session.
-- WebSocket realtime sync now closes and reconnects on error, reconnects after 60s without keepalive/group frames, and polls every 5s while disconnected.
-- Logged-in users can change their own nickname from the header `내 정보` menu.
-- Nickname changes update the server-side participant auth nickname key, so the new nickname can be used for later login with the same password.
-- Calendar month navigation is local to each browser view; stale clients cannot persist shared month changes for existing rooms.
-- View-tab switching between schedule, ledger, and management remains local to each browser session and was verified across two browser contexts.
-- SQLite app connection uses `pragma busy_timeout = 5000`.
-- Participant join and group PUT save routes now read the latest row, validate role/access, merge, sync auth names, and write inside `BEGIN IMMEDIATE` transactions to reduce stale JSON overwrites.
-- Expense entries can store optional `splitParticipantIds`; missing values are treated as all active participants for backward compatibility.
-- Expense add/edit UI includes a compact `정산 대상` participant picker and expense rows display `정산 전원` / `정산 N명` labels.
-- Refactor loop slice 1A landed (commit e2f2a98 "Refactor server handlers and add merge tests"):
-  - `server/apiHandler.mjs` and `server/socketUpgradeHandler.mjs` were extracted from `server.mjs`.
-  - App navigation state was extracted into `src/hooks/useAppNavigation.ts`.
-  - Server merge/state tests now cover role merge behavior including treasurer incomes.
+- Public entry point: `https://wnm.jmlab.dev/` returns HTTP 200 and `/healthz` returns
+  `{"ok":true,"dataReady":true}`.
+- Runtime host: `k6-app` (`192.168.1.208`). Direct origin check
+  `http://192.168.1.208:3033/healthz` returns the same healthy body with
+  `X-Served-By: we-never-meet-api`.
+- Containers on `k6-app`, both `--restart unless-stopped`, `--read-only`, `--tmpfs /tmp`, image
+  `gitea.jmlab.dev/sjm9829/we-never-meet@sha256:efc36c08ff2f...ac818f26`:
+  - `we-never-meet`: `-p 3033:5173`, healthy, started `2026-08-30T09:19:52Z`, `RestartCount=0`.
+  - `we-never-meet-backup`: runs `node scripts/backup-scheduler.mjs`, no healthcheck.
+  - Both carry `com.jmlab.deployed-by=gitea-actions` and
+    `com.jmlab.revision=6b36ce42eae5a4b75653363b1691998764a2ad22`, which equals `origin/main`.
+- Database: host `/srv/wtr/we-never-meet/data/we-never-meet.sqlite`, mounted into the container as
+  `/var/lib/we-never-meet/we-never-meet.sqlite` (`WNM_DB_PATH`). `pragma integrity_check` = `ok`,
+  `journal_mode=delete`, tables `groups` / `participant_auth` / `member_notes`,
+  counts `groups=20`, `participant_auth=32`, `member_notes=0`, newest
+  `groups.updated_at = 2026-07-31 05:34:30`.
+- Backups: `/srv/wtr/we-never-meet/data/backups/`, written by the scheduler container every day at
+  `18:30 UTC` (`03:30 KST`, `WNM_BACKUP_HOUR_UTC` / `WNM_BACKUP_MINUTE_UTC` defaults), newest 30 kept.
+  At check time 23 database files existed; latest `we-never-meet-20260905T183000Z.sqlite`
+  (`integrity: ok`, same table counts).
+- Front-end build identity: local `npm run build` on `origin/main` produces
+  `dist/assets/index-DLuUgefq.js` and `dist/assets/index-DyHIvsSq.css`, which are exactly the asset
+  names served by `https://wnm.jmlab.dev/`. The tied-recommendation CSS rule
+  (`background:#2563eb`) is present in the live stylesheet, so commit `a8850154` is deployed.
+- The pre-Docker hosts are gone: `192.168.1.120` (WTR VM) and `192.168.1.170` (old dev VM) are
+  unreachable (`no route to host`, ports 22/3033 closed), no `we-never-meet` systemd unit exists on
+  `k6-app`, and nothing listens on `5173` any more. `ops/*.service` / `ops/*.timer` in this repo are
+  retired templates (see the deprecation notes inside them).
 
-## Verification
+## Deployment Pipeline
 
-- `npm run lint` passed.
-- `npm run test` passed.
-- `npm run build` passed.
-- Docker Playwright desktop/mobile verification passed before DB credential block.
-- Static server verification passed in `.artifacts/server-static/manifest.md`.
-- Local DB live verification passed in `.artifacts/local-db-live/manifest.md`.
-- Live E2E confirmed member availability sync across separate browser contexts.
-- Calendar availability name verification passed in `.artifacts/calendar-availability-names/manifest.md`.
-- Live member access reload verification passed in `.artifacts/member-access-live/manifest.md`.
-- Local realtime SSE/browser verification passed in `.artifacts/realtime-sync/manifest.md`.
-- Live realtime browser verification passed in `.artifacts/realtime-sync-live/manifest.md`.
-- Calendar tabs/password verification passed in `.artifacts/calendar-tabs-password/manifest.md`.
-- Live calendar tabs/password verification passed in `.artifacts/calendar-tabs-password-live/manifest.md`.
-- All-name calendar chip verification passed locally and live in `.artifacts/all-names-calendar/` and `.artifacts/all-names-calendar-live/`.
-- Text search for prior real-name examples passed; remaining Korean personal-name hits are only operational docs addressing 정민님.
-- Manual SQLite backup smoke passed with `npm run server:backup`; generated backup passed `pragma integrity_check`.
-- Daily backup timer install passed; `we-never-meet-backup.timer` is enabled and active. Verify the next scheduled run with `systemctl --user list-timers we-never-meet-backup.timer`.
-- Multi-room owner switch verification passed locally and live in `.artifacts/multi-owner-switch/`.
-- Realtime calendar update verification passed locally and live in `.artifacts/multi-owner-switch/`.
-- Visible switch-button verification passed locally and live in `.artifacts/switch-button/`.
-- Realtime reopen regression verification passed locally and live in `.artifacts/realtime-regression/`.
-- Profile rename, local month, and view-tab isolation verification passed locally and live in `.artifacts/profile-month/`.
-- Concurrent participant join smoke passed against a temporary SQLite DB and local port; 12 simultaneous joins preserved all 13 final participants including the owner.
-- Expense split participant picker verification passed with `npm test`, `npm run lint`, `npm run build`, and Playwright desktop/mobile screenshots in `.artifacts/expense-split-*-clear.png`.
-- On 2026-07-08: `npm run test` passed, `npm run lint` passed, `npm run build` passed.
-- On 2026-07-09: product decision recorded by 정민님: do not provide a settlement result table or transfer guide in this project loop. Treat settlement-table/transfer-guide suggestions as excluded scope unless explicitly reopened.
-- On 2026-07-12: operations transition checklist passed:
-  - `npm run test`: 11 files / 157 tests passed.
-  - `npm run lint`: passed.
-  - `npm run build:verify`: passed without touching live `dist/`.
-  - `we-never-meet.service`: active.
-  - `we-never-meet-backup.timer`: active; next run scheduled for 2026-07-13 03:30 KST.
-  - Latest backup manifest `data/backups/we-never-meet-20260711T183027Z.json` has `integrity: ok`.
-  - `https://wnm.jmlab.dev/`: HTTP 200 with `X-Served-By: we-never-meet-static`.
+`.gitea/workflows/ci.yml` runs three jobs on push:
+
+1. `quality` (lint, `vitest run`, `build:verify`, container smoke) on `runs-on: k6-deploy`.
+2. `publish-image` on `runs-on: k6-deploy`: `docker build`, login to `${REGISTRY_HOST}`, push
+   `sjm9829/we-never-meet:${{ github.sha }}` with
+   `org.opencontainers.image.revision=${{ github.sha }}`.
+3. `deploy-production` on `runs-on: k6-deploy`, guarded by `if: github.event_name == 'push' &&
+   github.ref == 'refs/heads/main'` so no branch or feature push can start a production swap: pull by digest, verify the mounted database
+   (`scripts/check-db.mjs`, ownership `1000:1000`, `0700` dir / `0600` file), take
+   `deploy-backups/pre-<sha>.sqlite` with `scripts/snapshot-db.mjs`, start a candidate container
+   from `candidates/<sha>`, health-check it, then swap `we-never-meet` and `we-never-meet-backup`
+   with rollback helpers (`restore_database_and_previous`, `restart_previous`) on any failure, and
+   finish with `Verify WTR LAN health` against `http://192.168.1.208:3033`.
+
+## Pipeline Defects And Status
+
+1. Fixed 2026-09-06: `Verify WTR LAN health` used to curl `http://192.168.1.120:3033`, an address
+   that is unreachable from every host including `k6-app` itself (`No route to host`). Because that
+   step runs **after** the container swap, a deploy would have gone red while the new release stayed
+   live. The workflow now targets `http://192.168.1.208:3033`.
+2. Fixed 2026-09-06: the workflow required runner labels `k6-build` and `wtr-deploy`, but the live
+   fleet advertises `wtr-build` (dev VM runner, busy with other repos) and `k6-deploy`
+   (`k6-deploy-runner-01` on `k6-app`, 68 jobs in 30 days for other repos and zero for this app,
+   which last deployed on 2026-08-14 through the now-retired WTR VM runner). All three jobs now use
+   `runs-on: k6-deploy`.
+3. Open: `main` is a **protected branch**; direct `git push origin main` is rejected
+   (`Not allowed to push to protected branch main`), so changes must land through a pull request.
+4. Open: `WORKBENCH_GITEA_TOKEN` is empty in this session environment and no config file defines it
+   (`~/.config/workbench/channel.env` has only `WORKBENCH_GITEA_BASE_URL`, `_SSH_KEY_FILE`, `_OWNER`,
+   `_REPO`, `_TIMEOUT_MS`), so Gitea API calls return `401 token is required` and PRs cannot be
+   created or merged programmatically. Run status has to be read from `k6-deploy-runner-01` logs on
+   `k6-app` and from the `com.jmlab.revision` label of the live container instead of the API.
+5. Observation 2026-09-06: pushing branch `codex/ci-k6-deploy-labels` produced **two** tasks on
+   `k6-deploy-runner-01` (4222, 4223) even though only `quality` should run off `main`. The live
+   container kept `com.jmlab.revision=6b36ce4...`, so nothing was deployed, but an explicit
+   `main`-only guard was added to `deploy-production` so a non-`main` push can never reach the swap.
+
+## Verification (2026-09-06)
+
+- `npm ci`: 184 packages, exit 0.
+- `npm run lint`: exit 0.
+- `npx vitest run`: 13 files / 164 tests passed.
+- `npm run build`: exit 0, output hashes match the live bundle.
+- `npm run smoke:server`: `Server smoke passed`.
+- Live: `/healthz` `{"ok":true,"dataReady":true}`; unknown `shareId` → `404 group not found`;
+  empty owner login → `400 owner credentials invalid`; unknown SPA path → 200 SPA fallback.
+- `k6-app` read-only checks: container health, DB `integrity_check`, backup manifest, task history.
 
 ## Operations Mode
 
-- Stop continuous improvement-task discovery loops by default.
-- Open a new maintenance loop only for a user-reported issue, repeated live friction, failed verification, security/dependency update, backup/service health failure, or explicit product request from 정민님.
-- Keep relational DB migration as a separate approval-gated migration project.
-- Keep Phase 4, settlement result table, and transfer guide out of scope unless explicitly reopened.
-- For routine maintenance, verify with `npm run test`, `npm run lint`, and `npm run build:verify`.
-- For UI-visible changes, add Playwright desktop/mobile screenshot verification before reporting done.
-- For deployments, use `npm run server:deploy` only after the relevant local checks pass and no migration/permission/security approval gate is open.
-
-## Server Hosting
-
-- Unit: `/home/sjm9829/.config/systemd/user/we-never-meet.service`
-- Template: `ops/we-never-meet.service`
-- Start/redeploy: `npm run server:deploy`
-- Status: `systemctl --user status we-never-meet.service`
-- Logs: `journalctl --user -u we-never-meet.service`
-
-## Daily Backup Timer
-
-- Templates: `ops/we-never-meet-backup.service`, `ops/we-never-meet-backup.timer`
-- Installed units: `~/.config/systemd/user/we-never-meet-backup.{service,timer}`
-- Install: `npm run server:backup:install-timer` (copies templates, runs `daemon-reload`, enables and starts **only** the backup timer, prints status; main web service is not touched)
-- Schedule: `OnCalendar=*-*-* 03:30:00`, `Persistent=true`
-- Verify: `systemctl --user status we-never-meet-backup.timer`, `systemctl --user list-timers we-never-meet-backup.timer`, `journalctl --user -u we-never-meet-backup.service -n 50`
-- Run on demand: `systemctl --user start we-never-meet-backup.service`
-- Disable: `systemctl --user disable --now we-never-meet-backup.timer`
-- Failure check: if the timer is `inactive` / `failed`, inspect
-  `journalctl --user -u we-never-meet-backup.timer` and
-  `journalctl --user -u we-never-meet-backup.service`; a failed run may stop
-  before writing a manifest, so use the journal first and check the latest
-  `we-never-meet-*.json` `integrity` field when a manifest exists.
-  `Persistent=true` catches missed runs only while the user systemd instance is
-  alive; long outages trigger one run on next instance start.
+- Routine maintenance verification: `npm run lint`, `npm test`, `npm run build`.
+- Production inspection and runbook commands: `ops/RUNBOOK.md`.
+- Keep relational DB migration as a separate approval-gated project.
+- Excluded scope unless explicitly reopened: settlement result table, transfer guide, Phase 4 work.
+- Do not re-apply the retired systemd templates; the Docker deployment owns the service.
 
 ## Next Action
 
-1. Operate the current production service.
-2. Keep using newly generated links for real rooms.
-3. Monitor `we-never-meet.service` logs only when sync errors or user reports appear.
-4. Treat handler-level tests as maintenance backlog, not an active blocker.
-5. Treat relational DB migration as a separate approval-gated migration project.
-6. Do not prioritize Phase 4 or new feature work in this maintenance loop.
-7. Excluded scope: settlement result table / transfer guide.
+1. Confirm that the first run after this CI fix goes green and that `com.jmlab.revision` on the live
+   `we-never-meet` container advances to the new `main` revision.
+2. Reissue a Gitea API token for this session so CI status becomes queryable.
+4. Optional hardening: pin a `--restart` policy check and a monitoring probe on
+   `http://192.168.1.208:3033/healthz`.
+
+## Historical Record (pre-Docker era, retired paths)
+
+The following entries describe the earlier single-host deployment
+(`/home/sjm9829/.openclaw/workspace/we-never-meet`, later `192.168.1.170`, then the WTR VM
+`192.168.1.120`). Product behaviour is still accurate; host paths, `systemctl --user` commands,
+`data/we-never-meet.sqlite`, and `X-Served-By: we-never-meet-static` are obsolete.
+
+- Server-local SQLite persistence, `/api/groups/:shareId` browser persistence path, and realtime
+  sync over `/api/groups/:shareId/events` (SSE over fetch streams, 30s polling fallback) are live.
+- Older localStorage-only links were not automatically migrated; new rooms use server DB sync.
+- Member routes preserve the member access key after nickname entry; role merge runs inside
+  `BEGIN IMMEDIATE` transactions with `pragma busy_timeout = 5000`.
+- UI uses top view tabs (`schedule` / `ledger` / `manage`); month navigation and tab selection are
+  per browser session, and room session state is keyed by `shareId`.
+- Participant nicknames authenticate against salted PBKDF2 hashes in `participant_auth`; a
+  no-password nickname is claimed on first successful password entry; nickname changes rewrite the
+  auth nickname key.
+- Calendar cells show every available participant name instead of folding after four.
+- Owner can return to owner login and switch between multiple rooms; `모임 전환` is visible in the
+  header of every main view.
+- Expense entries support optional `splitParticipantIds` (`정산 전원` / `정산 N명` labels); missing
+  values fall back to all active participants.
+- Product decision on 2026-07-09 by 정민님: no settlement result table and no transfer guide in this
+  project loop.
+- Refactor slice 1A (commit `e2f2a98`) extracted `server/apiHandler.mjs`,
+  `server/socketUpgradeHandler.mjs`, and `src/hooks/useAppNavigation.ts`, and added role-merge tests.
+- 2026-07-12 operations transition: 11 files / 157 tests passed, `build:verify` passed, systemd
+  service and backup timer active, latest manifest `integrity: ok`.

@@ -9,7 +9,7 @@ on:
 jobs:
   quality:
     name: quality
-    runs-on: k6-build
+    runs-on: k6-deploy
     timeout-minutes: 14
     container:
       image: node:24-alpine@sha256:d32cdf619f63fe0471182d08996dd516c6275bb5fd31ae06e55a570bd9e1ad43
@@ -49,7 +49,7 @@ jobs:
   publish-image:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs: quality
-    runs-on: k6-build
+    runs-on: k6-deploy
     container:
       image: catthehacker/ubuntu:act-latest
     steps:
@@ -85,8 +85,9 @@ jobs:
           docker push "${image}:${{ github.sha }}"
 
   deploy-production:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs: publish-image
-    runs-on: wtr-deploy
+    runs-on: k6-deploy
     container:
       image: catthehacker/ubuntu:act-latest
     steps:
@@ -279,8 +280,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          health="$(curl -fsS http://192.168.1.120:3033/healthz)"
+          health="$(curl -fsS http://192.168.1.208:3033/healthz)"
           printf '%s' "${health}" | grep -q '"ok":true'
           printf '%s' "${health}" | grep -q '"dataReady":true'
-          curl -fsS http://192.168.1.120:3033/ | grep -q '<title>We Never Meet</title>'
+          curl -fsS http://192.168.1.208:3033/ | grep -q '<title>We Never Meet</title>'
           echo "We Never Meet WTR health check passed."
