@@ -85,6 +85,7 @@ jobs:
           docker push "${image}:${{ github.sha }}"
 
   deploy-production:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs: publish-image
     runs-on: k6-deploy
     container:

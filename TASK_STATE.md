@@ -43,7 +43,8 @@ Updated: 2026-09-06
 2. `publish-image` on `runs-on: k6-deploy`: `docker build`, login to `${REGISTRY_HOST}`, push
    `sjm9829/we-never-meet:${{ github.sha }}` with
    `org.opencontainers.image.revision=${{ github.sha }}`.
-3. `deploy-production` on `runs-on: k6-deploy`: pull by digest, verify the mounted database
+3. `deploy-production` on `runs-on: k6-deploy`, guarded by `if: github.event_name == 'push' &&
+   github.ref == 'refs/heads/main'` so no branch or feature push can start a production swap: pull by digest, verify the mounted database
    (`scripts/check-db.mjs`, ownership `1000:1000`, `0700` dir / `0600` file), take
    `deploy-backups/pre-<sha>.sqlite` with `scripts/snapshot-db.mjs`, start a candidate container
    from `candidates/<sha>`, health-check it, then swap `we-never-meet` and `we-never-meet-backup`
@@ -61,10 +62,17 @@ Updated: 2026-09-06
    (`k6-deploy-runner-01` on `k6-app`, 68 jobs in 30 days for other repos and zero for this app,
    which last deployed on 2026-08-14 through the now-retired WTR VM runner). All three jobs now use
    `runs-on: k6-deploy`.
-3. Open: `WORKBENCH_GITEA_TOKEN` is empty in this session environment and `worker-card-relay/.env`
-   does not exist, so Gitea API calls return `401 token is required`. CI run status therefore has to
-   be read from `k6-deploy-runner-01` logs on `k6-app` and from the `com.jmlab.revision` label of the
-   live container instead of the API.
+3. Open: `main` is a **protected branch**; direct `git push origin main` is rejected
+   (`Not allowed to push to protected branch main`), so changes must land through a pull request.
+4. Open: `WORKBENCH_GITEA_TOKEN` is empty in this session environment and no config file defines it
+   (`~/.config/workbench/channel.env` has only `WORKBENCH_GITEA_BASE_URL`, `_SSH_KEY_FILE`, `_OWNER`,
+   `_REPO`, `_TIMEOUT_MS`), so Gitea API calls return `401 token is required` and PRs cannot be
+   created or merged programmatically. Run status has to be read from `k6-deploy-runner-01` logs on
+   `k6-app` and from the `com.jmlab.revision` label of the live container instead of the API.
+5. Observation 2026-09-06: pushing branch `codex/ci-k6-deploy-labels` produced **two** tasks on
+   `k6-deploy-runner-01` (4222, 4223) even though only `quality` should run off `main`. The live
+   container kept `com.jmlab.revision=6b36ce4...`, so nothing was deployed, but an explicit
+   `main`-only guard was added to `deploy-production` so a non-`main` push can never reach the swap.
 
 ## Verification (2026-09-06)
 
