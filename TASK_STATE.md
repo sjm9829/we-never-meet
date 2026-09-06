@@ -39,35 +39,32 @@ Updated: 2026-09-06
 
 `.gitea/workflows/ci.yml` runs three jobs on push:
 
-1. `quality` (lint, `vitest run`, `build:verify`, container smoke) on `runs-on: k6-build`.
-2. `publish-image` on `runs-on: k6-build`: `docker build`, login to `${REGISTRY_HOST}`, push
+1. `quality` (lint, `vitest run`, `build:verify`, container smoke) on `runs-on: k6-deploy`.
+2. `publish-image` on `runs-on: k6-deploy`: `docker build`, login to `${REGISTRY_HOST}`, push
    `sjm9829/we-never-meet:${{ github.sha }}` with
    `org.opencontainers.image.revision=${{ github.sha }}`.
-3. `deploy-production` on `runs-on: wtr-deploy`: pull by digest, verify the mounted database
+3. `deploy-production` on `runs-on: k6-deploy`: pull by digest, verify the mounted database
    (`scripts/check-db.mjs`, ownership `1000:1000`, `0700` dir / `0600` file), take
    `deploy-backups/pre-<sha>.sqlite` with `scripts/snapshot-db.mjs`, start a candidate container
    from `candidates/<sha>`, health-check it, then swap `we-never-meet` and `we-never-meet-backup`
    with rollback helpers (`restore_database_and_previous`, `restart_previous`) on any failure, and
-   finish with `Verify WTR LAN health`.
+   finish with `Verify WTR LAN health` against `http://192.168.1.208:3033`.
 
-## Known Defects (open, need a decision)
+## Pipeline Defects And Status
 
-1. `Verify WTR LAN health` still curls `http://192.168.1.120:3033`. That address is dead from every
-   host checked, including from `k6-app` itself (`No route to host`). The step runs **after** the
-   container swap, so the next production deploy would end with a red run while the new release
-   stays live. Correct target is `http://192.168.1.208:3033`.
-2. Runner labels no longer match the workflow. The two discoverable runners declare
-   `wtr-build` (`wtr-build-runner-01`, on the dev VM) and `k6-deploy`
-   (`k6-deploy-runner-01`, on `k6-app`), while this workflow requires `k6-build` and `wtr-deploy`.
-   The `k6-deploy` runner executed 68 jobs in the last 30 days for other repos (`motion-lab` 56,
-   `jejuair-mvp` 10, `dgx-arcade-lab` 2) and **zero** for `we-never-meet`, which is consistent with
-   the last WNM deploy being the 2026-08-14 run that used the now-retired WTR VM runner. Until the
-   labels are aligned (or a `wtr-deploy` runner is re-registered), a push to `main` cannot build,
-   publish, or deploy this app.
-3. `WORKBENCH_GITEA_TOKEN` is empty in this session environment and `worker-card-relay/.env` does
-   not exist, so Gitea API calls return `401 token is required`. CI run history and the runner list
-   cannot be queried automatically; the evidence above comes from Git over SSH, the public endpoint,
-   and read-only inspection of `k6-app`.
+1. Fixed 2026-09-06: `Verify WTR LAN health` used to curl `http://192.168.1.120:3033`, an address
+   that is unreachable from every host including `k6-app` itself (`No route to host`). Because that
+   step runs **after** the container swap, a deploy would have gone red while the new release stayed
+   live. The workflow now targets `http://192.168.1.208:3033`.
+2. Fixed 2026-09-06: the workflow required runner labels `k6-build` and `wtr-deploy`, but the live
+   fleet advertises `wtr-build` (dev VM runner, busy with other repos) and `k6-deploy`
+   (`k6-deploy-runner-01` on `k6-app`, 68 jobs in 30 days for other repos and zero for this app,
+   which last deployed on 2026-08-14 through the now-retired WTR VM runner). All three jobs now use
+   `runs-on: k6-deploy`.
+3. Open: `WORKBENCH_GITEA_TOKEN` is empty in this session environment and `worker-card-relay/.env`
+   does not exist, so Gitea API calls return `401 token is required`. CI run status therefore has to
+   be read from `k6-deploy-runner-01` logs on `k6-app` and from the `com.jmlab.revision` label of the
+   live container instead of the API.
 
 ## Verification (2026-09-06)
 
@@ -90,10 +87,9 @@ Updated: 2026-09-06
 
 ## Next Action
 
-1. Decide the CI fix: point `Verify WTR LAN health` at `192.168.1.208:3033` and align `runs-on`
-   labels with the live runners (most likely `k6-build`/`wtr-deploy` → `k6-deploy`).
+1. Confirm that the first run after this CI fix goes green and that `com.jmlab.revision` on the live
+   `we-never-meet` container advances to the new `main` revision.
 2. Reissue a Gitea API token for this session so CI status becomes queryable.
-3. Only after 1 and 2, push the documentation change and confirm a green run end to end.
 4. Optional hardening: pin a `--restart` policy check and a monitoring probe on
    `http://192.168.1.208:3033/healthz`.
 
