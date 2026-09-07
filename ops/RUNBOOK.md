@@ -77,9 +77,24 @@ docker exec we-never-meet-backup node scripts/backup-db.mjs
 
 ## Redeploy / rollback
 
-The normal path is a push to `main`, which builds, publishes, and deploys through Gitea Actions
-(`.gitea/workflows/ci.yml`). Before using it, read **Known Defects** in `TASK_STATE.md`: the LAN
-health target and the runner labels in the workflow are stale.
+The normal path is a pull request merged into `main` (direct `git push origin main` is rejected by
+branch protection). `.gitea/workflows/ci.yml` then builds, publishes and deploys on the `k6-deploy`
+runners. The runner labels and the LAN health target were corrected and verified end to end on
+2026-09-06: `main` `eb0b29e`, run 12, all three jobs success, live
+`com.jmlab.revision=eb0b29edf128...`.
+
+Check CI status without the web UI. Token: `~/.config/workbench/gitea.token` (scope
+`write:repository`; `verify=False` is needed for the self-signed certificate):
+
+```bash
+T=$(cat ~/.config/workbench/gitea.token)
+curl -ks -H "Authorization: token $T" \
+  "https://gitea.jmlab.dev/api/v1/repos/sjm9829/we-never-meet/actions/runs?limit=5"
+# run_number is what the web UI shows; id is what the jobs endpoint wants
+curl -ks -H "Authorization: token $T" \
+  "https://gitea.jmlab.dev/api/v1/repos/sjm9829/we-never-meet/actions/runs/<id>/jobs"
+# failure detail: /actions/jobs/<job_id>/logs ; PRs: /pulls (POST needs head=owner:branch)
+```
 
 Manual rollback on `k6-app` (approval required):
 
@@ -91,10 +106,10 @@ docker start we-never-meet we-never-meet-backup
 curl -fsS http://192.168.1.208:3033/healthz
 ```
 
-`/srv/wtr/we-never-meet/deploy-backups/pre-<sha>.sqlite` and
-`/srv/wtr/we-never-meet/candidates/<sha>` are pipeline artifacts. They are absent on the current
-host because the running container mounts `data/` directly and the last deploy predates those
-layout changes.
+`/srv/wtr/we-never-meet/deploy-backups/pre-<sha>.sqlite` and `/srv/wtr/we-never-meet/candidates/<sha>`
+are pipeline artifacts and are root-owned, so the runtime ssh user cannot `ls` them (`sudo -n ls`
+works). The 2026-09-06 deploy created `deploy-backups/pre-eb0b29edf128....sqlite` and
+`candidates/eb0b29edf128...`, so that layout is live on the host.
 
 ## Local validation
 

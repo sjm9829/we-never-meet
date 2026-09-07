@@ -62,18 +62,34 @@ Updated: 2026-09-06
    (`k6-deploy-runner-01` on `k6-app`, 68 jobs in 30 days for other repos and zero for this app,
    which last deployed on 2026-08-14 through the now-retired WTR VM runner). All three jobs now use
    `runs-on: k6-deploy`.
-3. Open: `main` is a **protected branch**; direct `git push origin main` is rejected
-   (`Not allowed to push to protected branch main`), so changes must land through a pull request.
-4. Open: `WORKBENCH_GITEA_TOKEN` is empty in this session environment and no config file defines it
-   (`~/.config/workbench/channel.env` has only `WORKBENCH_GITEA_BASE_URL`, `_SSH_KEY_FILE`, `_OWNER`,
-   `_REPO`, `_TIMEOUT_MS`), so Gitea API calls return `401 token is required` and PRs cannot be
-   created or merged programmatically. Run status has to be read from `k6-deploy-runner-01` logs on
-   `k6-app` and from the `com.jmlab.revision` label of the live container instead of the API.
-5. Observation 2026-09-06: pushing branch `codex/ci-k6-deploy-labels` produced **two** tasks on
-   `k6-deploy-runner-01` (4222, 4223) even though only `quality` should run off `main`. The live
-   container kept `com.jmlab.revision=6b36ce4...`, so nothing was deployed, but an explicit
-   `main`-only guard was added to `deploy-production` so a non-`main` push can never reach the swap.
+3. Resolved 2026-09-06: `main` is a **protected branch**; direct `git push origin main` is rejected
+   (`Not allowed to push to protected branch main`). Changes land as branch + pull request + merge;
+   PR #1 was opened and merged through the Gitea API and became `eb0b29e`.
+4. Resolved 2026-09-06: a Gitea API token is stored in `~/.config/workbench/gitea.token` (0600) and
+   exported as `WORKBENCH_GITEA_TOKEN` in `~/.config/workbench/channel.env`, so run status and pull
+   requests are queryable from any session. Scope is `write:repository`, which is why
+   `GET /api/v1/user` answers 403 while `/api/v1/repos/...`, `/actions/runs`, `/actions/runs/{id}/jobs`
+   and `/pulls` work. Exact calls are in `ops/RUNBOOK.md`.
+5. Fixed 2026-09-06: `quality` failed on the runner at `npm audit --audit-level=high`. Two high
+   advisories (`GHSA-c83g-rgw3-j3cx`, `GHSA-73wf-gq98-2v4g`) affect `browserslist <=4.28.6`, pulled in
+   transitively by `eslint-plugin-react-hooks → @babel/core → @babel/helper-compilation-targets`; it is
+   build tooling and never enters the served bundle. `npm audit fix` moved it to 4.28.9 and touched
+   `package-lock.json` only.
+6. Closed 2026-09-06: the two tasks observed on one branch push were **not** two jobs. The `run 10`
+   job listing shows `quality` success with `publish-image` and `deploy-production` `skipped`, so a
+   non-`main` push cannot reach the swap. `docker logs` task ids on `k6-deploy-runner-01` are not 1:1
+   with jobs; read job status from the API. The explicit `main`-only guard on `deploy-production` stays
+   as defence in depth.
 
+## First Green Pipeline Run From `main` (2026-09-06)
+
+- `main` `eb0b29e`, run 12: `quality`, `publish-image` and `deploy-production` all success
+  (last job finished 22:58:36 UTC).
+- Live container `com.jmlab.revision=eb0b29edf128...`, started 22:58:30 UTC, `/healthz`
+  `{"ok":true,"dataReady":true}`; the previous revision is retained as `we-never-meet-backup`.
+- The pipeline artifacts are now real on `k6-app`: `deploy-backups/pre-eb0b29edf128....sqlite` and
+  `candidates/eb0b29edf128...`. Both directories are root-owned, so the runtime ssh user cannot `ls`
+  them; `sudo -n ls` works.
 ## Verification (2026-09-06)
 
 - `npm ci`: 184 packages, exit 0.
@@ -95,10 +111,10 @@ Updated: 2026-09-06
 
 ## Next Action
 
-1. Confirm that the first run after this CI fix goes green and that `com.jmlab.revision` on the live
-   `we-never-meet` container advances to the new `main` revision.
-2. Reissue a Gitea API token for this session so CI status becomes queryable.
-4. Optional hardening: pin a `--restart` policy check and a monitoring probe on
+1. Optional hardening: pin a `--restart` policy check and a monitoring probe on
+   `http://192.168.1.208:3033/healthz`.
+2. Optional: schedule a recurring `npm audit --audit-level=high` check so a new advisory cannot
+   silently redden `quality` between deploys.
    `http://192.168.1.208:3033/healthz`.
 
 ## Historical Record (pre-Docker era, retired paths)
