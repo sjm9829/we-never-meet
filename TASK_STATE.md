@@ -109,6 +109,11 @@ Updated: 2026-09-06
 - Excluded scope unless explicitly reopened: settlement result table, transfer guide, Phase 4 work.
 - Do not re-apply the retired systemd templates; the Docker deployment owns the service.
 
+## Branch Disposal (2026-09-07)
+
+- `codex/wtr-gitea-cicd-we-never-meet` was fully contained in `main` (`git diff main...branch` empty, `git cherry` silent) and was deleted from `origin`. Nothing was lost.
+- `codex/wtr-wnm-data-stage` carried one unmerged commit that added `stage-data.yml`, a one-time bootstrap that had already done its job (live DB `integrity_check` ok, 20 groups, 32 `participant_auth`, newest `2026-07-31`). It could not run again as written (retired `wtr-deploy` label, plus its own "no data yet" guard). Its text is preserved verbatim in the `ops/RUNBOOK.md` appendix, and the branch was then deleted from `origin`.
+
 ## Next Action
 
 1. Optional hardening: pin a `--restart` policy check and a monitoring probe on
