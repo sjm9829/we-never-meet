@@ -12,11 +12,11 @@ Updated: 2026-09-06
   `http://192.168.1.208:3033/healthz` returns the same healthy body with
   `X-Served-By: we-never-meet-api`.
 - Containers on `k6-app`, both `--restart unless-stopped`, `--read-only`, `--tmpfs /tmp`, image
-  `gitea.jmlab.dev/sjm9829/we-never-meet@sha256:8186b7d8691f...52ae2`:
-  - `we-never-meet`: `-p 3033:5173`, healthy, started `2026-09-07T05:13:04Z`, `RestartCount=0`.
+  `gitea.jmlab.dev/sjm9829/we-never-meet@`sha256:0b341d61fd5174743966d7a68273f81a6e5020ccaf6c4fde6b7db82ec613f699`:
+  - `we-never-meet`: `-p 3033:5173`, healthy, started `2026-09-07T16:34:10Z`, `RestartCount=0`.
   - `we-never-meet-backup`: runs `node scripts/backup-scheduler.mjs`, no healthcheck.
   - Both carry `com.jmlab.deployed-by=gitea-actions` and
-    `com.jmlab.revision=ef7a9cd616bfc1ff242d7e5c8aedb078330f2e56`, which equals `origin/main`.
+    `com.jmlab.revision=7a03bb97f27332fb2389bb3c940fc1e3967dd6eb` (the last commit that changed code; docs-only merges now skip the pipeline, so the label can lag `origin/main`).
 - Database: host `/srv/wtr/we-never-meet/data/we-never-meet.sqlite`, mounted into the container as
   `/var/lib/we-never-meet/we-never-meet.sqlite` (`WNM_DB_PATH`). `pragma integrity_check` = `ok`,
   `journal_mode=delete`, tables `groups` / `participant_auth` / `member_notes`,
@@ -26,8 +26,7 @@ Updated: 2026-09-06
   `18:30 UTC` (`03:30 KST`, `WNM_BACKUP_HOUR_UTC` / `WNM_BACKUP_MINUTE_UTC` defaults), newest 30 kept.
   At check time 48 backup files (24 `.sqlite` + `.json` sets) existed; latest
   `we-never-meet-20260906T183000Z`. Pre-deploy snapshots live separately in
-  `/srv/wtr/we-never-meet/deploy-backups/` (root-owned): `pre-eb0b29e*`, `pre-542259e*`,
-  `pre-ef7a9cd*`.
+  `/srv/wtr/we-never-meet/deploy-backups/` (root-owned): `pre-eb0b29e*`, `pre-542259e*`, `pre-ef7a9cd*`, `pre-7a03bb97*`.
 - Front-end build identity: local `npm run build` on `origin/main` produces
   `dist/assets/index-DLuUgefq.js` and `dist/assets/index-DyHIvsSq.css`, which are exactly the asset
   names served by `https://wnm.jmlab.dev/`. The tied-recommendation CSS rule
