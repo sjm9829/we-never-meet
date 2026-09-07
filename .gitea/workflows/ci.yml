@@ -2,6 +2,8 @@ name: We Never Meet CI/CD
 
 on:
   push:
+    paths-ignore:
+      - '**.md'   # docs-only merges to main must not trigger publish+deploy
   pull_request:
     branches: [main]
   workflow_dispatch:

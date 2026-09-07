@@ -4,7 +4,7 @@ Status: production active; runtime is Docker on the `k6-app` host, deployed thro
 server SQLite persistence, nickname/password auth, realtime sync, and daily backups are live
 Updated: 2026-09-06
 
-## Current State (verified 2026-09-06)
+## Current State (verified 2026-09-07)
 
 - Public entry point: `https://wnm.jmlab.dev/` returns HTTP 200 and `/healthz` returns
   `{"ok":true,"dataReady":true}`.
@@ -12,11 +12,11 @@ Updated: 2026-09-06
   `http://192.168.1.208:3033/healthz` returns the same healthy body with
   `X-Served-By: we-never-meet-api`.
 - Containers on `k6-app`, both `--restart unless-stopped`, `--read-only`, `--tmpfs /tmp`, image
-  `gitea.jmlab.dev/sjm9829/we-never-meet@sha256:efc36c08ff2f...ac818f26`:
-  - `we-never-meet`: `-p 3033:5173`, healthy, started `2026-08-30T09:19:52Z`, `RestartCount=0`.
+  `gitea.jmlab.dev/sjm9829/we-never-meet@sha256:8186b7d8691f...52ae2`:
+  - `we-never-meet`: `-p 3033:5173`, healthy, started `2026-09-07T05:13:04Z`, `RestartCount=0`.
   - `we-never-meet-backup`: runs `node scripts/backup-scheduler.mjs`, no healthcheck.
   - Both carry `com.jmlab.deployed-by=gitea-actions` and
-    `com.jmlab.revision=6b36ce42eae5a4b75653363b1691998764a2ad22`, which equals `origin/main`.
+    `com.jmlab.revision=ef7a9cd616bfc1ff242d7e5c8aedb078330f2e56`, which equals `origin/main`.
 - Database: host `/srv/wtr/we-never-meet/data/we-never-meet.sqlite`, mounted into the container as
   `/var/lib/we-never-meet/we-never-meet.sqlite` (`WNM_DB_PATH`). `pragma integrity_check` = `ok`,
   `journal_mode=delete`, tables `groups` / `participant_auth` / `member_notes`,
@@ -24,8 +24,10 @@ Updated: 2026-09-06
   `groups.updated_at = 2026-07-31 05:34:30`.
 - Backups: `/srv/wtr/we-never-meet/data/backups/`, written by the scheduler container every day at
   `18:30 UTC` (`03:30 KST`, `WNM_BACKUP_HOUR_UTC` / `WNM_BACKUP_MINUTE_UTC` defaults), newest 30 kept.
-  At check time 23 database files existed; latest `we-never-meet-20260905T183000Z.sqlite`
-  (`integrity: ok`, same table counts).
+  At check time 48 backup files (24 `.sqlite` + `.json` sets) existed; latest
+  `we-never-meet-20260906T183000Z`. Pre-deploy snapshots live separately in
+  `/srv/wtr/we-never-meet/deploy-backups/` (root-owned): `pre-eb0b29e*`, `pre-542259e*`,
+  `pre-ef7a9cd*`.
 - Front-end build identity: local `npm run build` on `origin/main` produces
   `dist/assets/index-DLuUgefq.js` and `dist/assets/index-DyHIvsSq.css`, which are exactly the asset
   names served by `https://wnm.jmlab.dev/`. The tied-recommendation CSS rule

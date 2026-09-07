@@ -1,0 +1,86 @@
+# Modernized port of the retired one-time bootstrap (see ops/RUNBOOK.md appendix).
+# Manual dispatch only. The `test ! -e /state/data` guard keeps it inert wherever data
+# already exists, so it is safe on an already-stamped host. Prerequisite before use:
+# the DATA_BOOTSTRAP_KEY secret (verified absent from repo secrets on 2026-09-07).
+name: We Never Meet one-time data stage
+
+on:
+  workflow_dispatch:
+
+jobs:
+  stage-data:
+    name: stage-data
+    runs-on: k6-deploy
+    timeout-minutes: 10
+    container:
+      image: catthehacker/ubuntu:act-latest
+    steps:
+      - name: Decrypt and stage the approved SQLite snapshot
+        shell: bash
+        env:
+          DATA_BOOTSTRAP_KEY: ${{ secrets.DATA_BOOTSTRAP_KEY }}
+        run: |
+          set -euo pipefail
+
+          encrypted_sha="b99d34fa67a79870c92f21a1d0886cfce344fb679677e95d48115dd13eb15d80"
+          database_sha="5b31b100eab344b88daae95f5dc448bc6aa88cc020cdb1a4b9103cd05b3a58c9"
+          revision="a88501546a597ecf7c67aa5a81d63f742c621bdf"
+          image="${{ secrets.REGISTRY_HOST }}/sjm9829/we-never-meet-bootstrap:a885015-5b31b100eab3"
+          app_root="/srv/wtr/we-never-meet"
+          transfer_container="wnm-data-transfer-${{ github.run_id }}"
+          loader_container="wnm-data-loader-${{ github.run_id }}"
+          transfer_dir="$(mktemp -d)"
+          encrypted_database="${transfer_dir}/state.sqlite.enc"
+          database="${transfer_dir}/we-never-meet.sqlite"
+
+          cleanup() {
+            docker rm -f "${transfer_container}" "${loader_container}" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          test -n "${DATA_BOOTSTRAP_KEY}"
+          command -v openssl >/dev/null
+          printf '%s' "${{ secrets.REGISTRY_TOKEN }}" | docker login "${{ secrets.REGISTRY_HOST }}" -u "${{ secrets.REGISTRY_USER }}" --password-stdin
+          docker pull "${image}"
+          docker create --name "${transfer_container}" "${image}" /bin/true >/dev/null
+          docker cp "${transfer_container}:/payload/state.sqlite.enc" "${encrypted_database}"
+          test "$(sha256sum "${encrypted_database}" | awk '{print $1}')" = "${encrypted_sha}"
+
+          DATA_BOOTSTRAP_KEY="${DATA_BOOTSTRAP_KEY}" openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -pass env:DATA_BOOTSTRAP_KEY -in "${encrypted_database}" -out "${database}"
+          test "$(sha256sum "${database}" | awk '{print $1}')" = "${database_sha}"
+
+          docker create \
+            --name "${loader_container}" \
+            --user 0:0 \
+            -e REVISION="${revision}" \
+            -v "${app_root}:/state" \
+            node:24-alpine@sha256:d32cdf619f63fe0471182d08996dd516c6275bb5fd31ae06e55a570bd9e1ad43 \
+            sh -ceu '
+              test ! -e /state/data
+              stage="/state/data.stage-${REVISION}"
+              test ! -e "${stage}"
+              install -d -m 700 "${stage}"
+              install -m 600 /tmp/we-never-meet.sqlite "${stage}/we-never-meet.sqlite"
+              chown -R 1000:1000 "${stage}"
+              mv "${stage}" /state/data
+            ' >/dev/null
+          docker cp "${database}" "${loader_container}:/tmp/we-never-meet.sqlite"
+          docker start -a "${loader_container}"
+
+          docker run --rm --no-healthcheck \
+            --read-only \
+            --mount "type=bind,src=${app_root}/data,dst=/state" \
+            -e WNM_DB_PATH=/state/we-never-meet.sqlite \
+            node:24-alpine@sha256:d32cdf619f63fe0471182d08996dd516c6275bb5fd31ae06e55a570bd9e1ad43 \
+            node --input-type=module -e '
+              import { DatabaseSync } from "node:sqlite";
+              const db = new DatabaseSync(process.env.WNM_DB_PATH, { readOnly: true });
+              const integrity = db.prepare("pragma integrity_check").get().integrity_check;
+              const counts = Object.fromEntries(["groups", "participant_auth", "member_notes"].map((table) => [table, db.prepare(`select count(*) as count from ${table}`).get().count]));
+              db.close();
+              if (integrity !== "ok") throw new Error(`integrity_check failed: ${integrity}`);
+              console.log(JSON.stringify({ integrity, counts }));
+            '
+
+          echo "We Never Meet persistent database stage passed."
