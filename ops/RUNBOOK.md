@@ -111,6 +111,14 @@ are pipeline artifacts and are root-owned, so the runtime ssh user cannot `ls` t
 works). The 2026-09-06 deploy created `deploy-backups/pre-eb0b29edf128....sqlite` and
 `candidates/eb0b29edf128...`, so that layout is live on the host.
 
+## Docs-only changes (2026-09-07)
+
+`ci.yml` now carries `paths-ignore: ['**.md']` on the `push` trigger, so a merge that changes
+only Markdown does not run `quality`, `publish-image`, or `deploy-production`. Checks still run on
+the pull request itself, and `workflow_dispatch` still runs the full pipeline. Consequence: after a
+docs-only merge the deployed `com.jmlab.revision` label stays at the last commit that changed code,
+so compare against the last code commit rather than `origin/main` HEAD.
+
 ## Local validation
 
 ```bash
@@ -137,9 +145,9 @@ Sequence: pull `sjm9829/we-never-meet-bootstrap:a885015-5b31b100eab3`; `docker c
 
 Reuse conditions before anyone tries this again:
 
-- It triggered on a push to `codex/wtr-wnm-data-stage` and used `runs-on: wtr-deploy`. That label is retired; the fleet advertises `wtr-build` and `k6-deploy`, so a re-run must retarget `k6-deploy` or it will queue forever.
+- It triggered on a push to `codex/wtr-wnm-data-stage` and used `runs-on: wtr-deploy`. That label is retired; the fleet advertises `wtr-build` and `k6-deploy`, so a re-run must retarget `k6-deploy` or it will queue forever. A modernized `workflow_dispatch`-only port now lives at `.gitea/workflows/bootstrap-data.yml` (added 2026-09-07, never run).
 - `test ! -e /state/data` makes it inert wherever data already exists, which includes `k6-app`. Keep that guard unless an overwrite is the explicit intent.
-- Needs secrets `DATA_BOOTSTRAP_KEY`, `REGISTRY_HOST`, `REGISTRY_USER`, `REGISTRY_TOKEN` and the bootstrap image still in the registry. None of those were re-verified on 2026-09-07: the API token in use lacks `read:packages`, so the tag listing answered 401.
+- Needs secrets `DATA_BOOTSTRAP_KEY`, `REGISTRY_HOST`, `REGISTRY_USER`, `REGISTRY_TOKEN` and the bootstrap image still in the registry. Verified 2026-09-07: the repo has only `REGISTRY_HOST`, `REGISTRY_USER`, `REGISTRY_TOKEN` — **`DATA_BOOTSTRAP_KEY` is absent**, so a re-run fails until it is re-created. The bootstrap image itself stays unverified (the API token lacks `read:packages`; the packages endpoint answers 404).
 - On `k6-app` the equivalent target today is the bind-mounted `/srv/wtr/we-never-meet/data`; snapshot it to `deploy-backups/` first, as the pipeline does.
 
 <details><summary>stage-data.yml, verbatim (83 lines)</summary>
