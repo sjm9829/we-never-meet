@@ -24,8 +24,9 @@ Updated: 2026-09-06
   `groups.updated_at = 2026-07-31 05:34:30`.
 - Backups: `/srv/wtr/we-never-meet/data/backups/`, written by the scheduler container every day at
   `18:30 UTC` (`03:30 KST`, `WNM_BACKUP_HOUR_UTC` / `WNM_BACKUP_MINUTE_UTC` defaults), newest 30 kept.
-  At check time 48 backup files (24 `.sqlite` + `.json` sets) existed; latest
-  `we-never-meet-20260906T183000Z`. Pre-deploy snapshots live separately in
+  Rolling daily sets (`.sqlite` + `.json` pairs); 50 files at the 2026-09-07 23:34Z check,
+  latest `we-never-meet-20260907T183000Z` (one pair per day at 18:30 UTC). Pre-deploy
+  snapshots live separately in
   `/srv/wtr/we-never-meet/deploy-backups/` (root-owned): `pre-eb0b29e*`, `pre-542259e*`, `pre-ef7a9cd*`, `pre-7a03bb97*`.
 - Front-end build identity: local `npm run build` on `origin/main` produces
   `dist/assets/index-DLuUgefq.js` and `dist/assets/index-DyHIvsSq.css`, which are exactly the asset
