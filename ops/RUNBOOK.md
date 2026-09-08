@@ -119,6 +119,10 @@ the pull request itself, and `workflow_dispatch` still runs the full pipeline. C
 docs-only merge the deployed `com.jmlab.revision` label stays at the last commit that changed code,
 so compare against the last code commit rather than `origin/main` HEAD.
 
+- Required merge check on `main` is `We Never Meet CI/CD / quality (pull_request)` (set 2026-09-08);
+  a docs-only PR therefore merges normally once its own `quality` check passes, while the merge push
+  creates no pipeline run.
+
 ## Local validation
 
 ```bash
