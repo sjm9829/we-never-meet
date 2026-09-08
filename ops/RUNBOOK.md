@@ -154,6 +154,17 @@ Reuse conditions before anyone tries this again:
 - Needs secrets `DATA_BOOTSTRAP_KEY`, `REGISTRY_HOST`, `REGISTRY_USER`, `REGISTRY_TOKEN` and the bootstrap image still in the registry. Verified 2026-09-07: the repo has only `REGISTRY_HOST`, `REGISTRY_USER`, `REGISTRY_TOKEN` — **`DATA_BOOTSTRAP_KEY` is absent**, so a re-run fails until it is re-created. The bootstrap image itself stays unverified (the API token lacks `read:packages`; the packages endpoint answers 404).
 - On `k6-app` the equivalent target today is the bind-mounted `/srv/wtr/we-never-meet/data`; snapshot it to `deploy-backups/` first, as the pipeline does.
 
+### Bootstrap key status (2026-09-08)
+
+The repo secret `DATA_BOOTSTRAP_KEY` now holds a freshly generated UUID created on 2026-09-08
+(value held by the operator; Gitea secrets are write-only and cannot be read back). It does
+**not** decrypt the historical `state.sqlite.enc` from the 2026-08-14 one-time stage because the
+original passphrase was not retained. A fresh-host bootstrap today therefore has two paths:
+restore from a plaintext nightly backup (simplest), or rebuild the bootstrap image payload
+re-encrypted with this key and update the image tag/sha256 in `.gitea/workflows/bootstrap-data.yml`
+(which also still carries a now-stale comment about the secret being absent; fold that edit into the
+next code PR, since editing any `.gitea/workflows/*.yml` on `main` triggers the full pipeline).
+
 <details><summary>stage-data.yml, verbatim (83 lines)</summary>
 
 ```yaml
