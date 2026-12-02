@@ -1,12 +1,10 @@
 # AGENTS.md - We Never Meet
 
-This project is the first pilot for the AI organization Design Review role.
+## How work arrives
 
-## Channel
-
-- Discord channel: `#we-never-meet` (`1511379706648461392`)
-- Use this channel for project-specific planning, implementation, review, and
-  verification summaries.
+정민님 works on this project through the Workbench app. Workbench approval
+rules apply here: push, deploy, service restarts, and irreversible deletes are
+never done on your own; request them with an `approval_required:` line and stop.
 
 ## Project Context
 
@@ -23,51 +21,28 @@ Current product axes:
 - meetup expenses
 - settlement
 
-## AI Role Card
+## Design Checklist
 
-Use `AI_ROLE_CARD.md` for project-specific AI staffing rules.
+Apply this when work adds a screen, route, or user flow, changes layout or
+product-significant UX copy, or carries mobile or accessibility risk:
 
-Default routing:
-
-- OpenClaw: project coordinator, local executor, verifier, and final synthesis
-- CodexBot: source structure, implementation risk, patch review, and test risk
-- GeminiBot Design Review: UI flow, information architecture, UX copy, mobile
-  behavior, accessibility, and visual consistency
-
-## Design Review Trigger
-
-Ask GeminiBot for Design Review when work includes:
-
-- a new screen
-- a new user flow
-- navigation or routing visible to users
-- major layout changes
-- UX copy that changes product meaning
-- mobile or accessibility-sensitive UI
-
-Skip Design Review for backend-only, test-only, refactor-only, dependency-only,
-or documentation-only work unless 정민님 explicitly asks for it.
+- The UI uses `meetup` as the core entity, not `party`, except when describing
+  a place or memo.
+- Spreadsheet concepts become app workflows, not one large sheet-like page.
+- Users can tell dues, expenses, and settlement apart.
+- Member management is visible enough before persistence/Auth work.
+- Month/year and meetup context are obvious on screen.
+- On mobile the primary action stays reachable and ledgers do not overflow.
+- Copy is Korean-first, concrete, and free of internal implementation terms.
 
 ## Verification
 
-For UI changes, run the relevant tests/build and Playwright screenshot
-verification before reporting done. Include both desktop and mobile screenshots
-when layout risk is meaningful.
+For UI changes, run `npm run test`, `npm run lint`, and `npm run build`, plus
+Playwright screenshot verification before reporting done. Include desktop and
+mobile screenshots when layout risk is meaningful.
 
-## Deployment Preference
+## Deployment
 
-This project is currently used by friends for testing. For small UI fixes and
-low-risk bug fixes, proceed through live deployment after local verification
-passes unless there is a special risk case such as data migration, destructive
-state change, permission/security change, external cost, broad architecture
-shift, or an uncertain rollback path.
-
-OpenClaw should synthesize helper replies into:
-
-- accepted
-- rejected
-- follow-up
-- verification
-
-Ask 정민님 only for approval gates, product-direction conflicts, or changes that
-would meaningfully increase scope.
+This project is used by friends for testing. Even small UI fixes and low-risk
+bug fixes go live only after 정민님 approves the deploy in Workbench; finish
+local verification first and include its evidence in the approval request.
