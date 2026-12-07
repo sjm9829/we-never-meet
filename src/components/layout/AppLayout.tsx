@@ -2,7 +2,6 @@ import {
   CalendarCheck,
   House,
   PiggyBank,
-  Settings,
 } from 'lucide-react'
 import type { Dispatch, FormEvent, ReactNode, SetStateAction } from 'react'
 import type { Participant, View } from '../../groupTypes'
@@ -111,6 +110,32 @@ export function AppLayout({
             </div>
           </button>
 
+          <nav className="view-tabs header-nav-tabs" role="tablist" aria-label="앱 화면">
+            <NavButton
+              id="view-tab-schedule"
+              controls="view-panel-schedule"
+              active={sessionView === 'schedule'}
+              label="달력"
+              onClick={() => changeView('schedule')}
+            />
+            <NavButton
+              id="view-tab-ledger"
+              controls="view-panel-ledger"
+              active={sessionView === 'ledger'}
+              label="회비장"
+              onClick={() => changeView('ledger')}
+            />
+            {isOwner && (
+              <NavButton
+                id="view-tab-manage"
+                controls="view-panel-manage"
+                active={sessionView === 'manage'}
+                label="모임 관리"
+                onClick={() => changeView('manage')}
+              />
+            )}
+          </nav>
+
           <MobileHeaderMenu
             open={mobileMenuOpen}
             onOpenChange={setMobileMenuOpen}
@@ -193,37 +218,6 @@ export function AppLayout({
       </nav>
 
       <section className={workspaceClassName}>
-        <header className="topbar">
-          <nav className="view-tabs" aria-label="앱 화면">
-            <NavButton
-              id="view-tab-schedule"
-              controls="view-panel-schedule"
-              active={sessionView === 'schedule'}
-              icon={<CalendarCheck size={17} />}
-              label="달력"
-              onClick={() => changeView('schedule')}
-            />
-            <NavButton
-              id="view-tab-ledger"
-              controls="view-panel-ledger"
-              active={sessionView === 'ledger'}
-              icon={<PiggyBank size={17} />}
-              label="회비장"
-              onClick={() => changeView('ledger')}
-            />
-            {isOwner && (
-              <NavButton
-                id="view-tab-manage"
-                controls="view-panel-manage"
-                active={sessionView === 'manage'}
-                icon={<Settings size={17} />}
-                label="모임 관리"
-                onClick={() => changeView('manage')}
-              />
-            )}
-          </nav>
-        </header>
-
         <div id={viewPanelId} className="view-panel" role="tabpanel" aria-labelledby={activeTabId}>
           {children}
         </div>

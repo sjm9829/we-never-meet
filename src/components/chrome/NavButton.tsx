@@ -10,7 +10,7 @@ export function NavButton({
 }: {
   active: boolean
   controls: string
-  icon: ReactNode
+  icon?: ReactNode
   id: string
   label: string
   onClick: () => void

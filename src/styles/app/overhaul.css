@@ -1,0 +1,806 @@
+/* === Structural UI Overhaul: remove AI-slop chrome, flatten nested boxes, unify header === */
+
+/* 1. Content width & unified desktop header */
+.app-shell {
+  --app-content-max: 1240px;
+}
+
+.app-shell:not(.home-app) .app-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 16px;
+  padding: 10px 24px;
+}
+
+.app-shell:not(.home-app) .brand {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 10px;
+}
+
+.app-shell:not(.home-app) .brand-mark {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  border-radius: 9px;
+}
+
+.app-shell:not(.home-app) .brand-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.app-shell:not(.home-app) .brand h1 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.app-shell:not(.home-app) .view-tabs.header-nav-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  grid-template-columns: none;
+  flex: 0 0 auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell:not(.home-app) .view-tabs.header-nav-tabs > .nav-button {
+  position: relative;
+  width: auto;
+  min-width: auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.app-shell:not(.home-app) .view-tabs.header-nav-tabs > .nav-button + .nav-button {
+  border-left: 0;
+}
+
+.app-shell:not(.home-app) .view-tabs.header-nav-tabs > .nav-button:hover {
+  color: var(--ink);
+  background: var(--surface-soft);
+}
+
+.app-shell:not(.home-app) .view-tabs.header-nav-tabs > .nav-button.active {
+  border: 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+.app-shell:not(.home-app) .view-tabs.header-nav-tabs > .nav-button.active::after {
+  display: none;
+}
+
+.app-shell:not(.home-app) .header-tools {
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.app-shell:not(.home-app) .header-identity,
+.app-shell:not(.home-app) .header-home-action,
+.app-shell:not(.home-app) .header-tools .link-menu summary,
+.app-shell:not(.home-app) .header-tools .profile-menu summary {
+  min-height: 34px;
+  padding: 0 10px;
+  border-color: var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-shell:not(.home-app) .header-home-action {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.app-shell:not(.home-app) .header-home-action:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.app-shell:not(.home-app) .workspace {
+  padding: 20px 24px 44px;
+}
+
+/* 2. Landing page (HomeScreen) */
+.home-app.home-landing {
+  display: block;
+  min-height: 100svh;
+  background: var(--surface);
+}
+
+.home-topbar {
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.home-topbar-inner {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+
+.home-topbar .brand {
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+.home-topbar .brand-mark {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  border-radius: 9px;
+}
+
+.home-topbar .brand h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.home-topbar .eyebrow {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.home-main-grid {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.home-entry-column {
+  display: grid;
+  gap: 14px;
+}
+
+.home-create-card,
+.home-login-card {
+  padding: 22px;
+}
+
+.home-card-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.home-card-head p {
+  margin: 6px 0 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.home-landing .home-create-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.home-landing .home-create-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.home-landing .home-create-form input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.home-landing .home-create-form button {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 4px;
+  border-radius: 9px;
+}
+
+.home-login-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.home-login-summary::-webkit-details-marker {
+  display: none;
+}
+
+.home-login-summary strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.home-login-card[open] .home-login-summary {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.calendar-panel .panel-header.home-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  text-align: left;
+}
+
+.calendar-panel .panel-header.home-calendar-header > div {
+  text-align: left;
+}
+
+.calendar-panel .panel-header.home-calendar-header .month-navigator {
+  grid-column: auto;
+  justify-self: end;
+  margin: 0;
+  width: auto;
+}
+
+.home-calendar-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.home-calendar-header > div > span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.home-selected-bar {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  display: grid;
+  gap: 10px;
+}
+
+.home-selected-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.home-selected-summary strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.home-selected-summary > span {
+  color: var(--muted);
+}
+
+.home-selected-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.home-selected-chips span {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3. Flat 1px grid calendar & de-cluttered day cells */
+.availability-calendar {
+  gap: 0;
+  border-top: 1px solid var(--line-soft);
+  border-left: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--card);
+}
+
+.calendar-day {
+  min-height: 92px;
+  padding: 8px 8px 10px;
+  border: 0;
+  border-right: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--card);
+}
+
+.calendar-day:hover {
+  background: var(--surface-subtle);
+}
+
+.calendar-day.is-outside {
+  background: var(--surface);
+}
+
+.calendar-day.is-selected {
+  background: var(--surface-subtle);
+  border-color: var(--line-soft);
+  box-shadow: none;
+}
+
+.calendar-day.is-top-recommendation,
+.calendar-day.is-selected.is-top-recommendation {
+  background: var(--accent-soft);
+  border-color: var(--line-soft);
+  box-shadow: none;
+}
+
+.availability-calendar .calendar-day.is-today,
+.availability-calendar .calendar-day.today {
+  border-color: var(--line-soft);
+  box-shadow: none;
+}
+
+.availability-calendar .calendar-day.is-today > strong,
+.availability-calendar .calendar-day.today > strong {
+  display: inline-grid;
+  place-items: center;
+  justify-self: start;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.calendar-day.is-selected > strong,
+.calendar-day.is-top-recommendation > strong {
+  background: transparent;
+  color: var(--ink);
+  min-width: auto;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+}
+
+.calendar-day.is-top-recommendation > strong {
+  color: var(--accent-strong);
+}
+
+.calendar-day.is-today.is-selected > strong,
+.calendar-day.is-today.is-top-recommendation > strong {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.calendar-day.is-selected::after {
+  width: 16px;
+  height: 16px;
+  top: 7px;
+  right: 7px;
+  font-size: 10px;
+}
+
+.calendar-names {
+  gap: 2px 6px;
+  margin-top: 4px;
+}
+
+.calendar-names b {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.calendar-availability-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.calendar-day.is-top-recommendation .calendar-availability-label {
+  color: var(--accent);
+}
+
+/* 4. Flatten nested row cards across Schedule, Ledger, Manage */
+.side-panel .participant-list {
+  gap: 0;
+}
+
+.side-panel .participant-list article {
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
+  padding: 9px 2px;
+}
+
+.side-panel .participant-list article:last-child {
+  border-bottom: 0;
+}
+
+.side-panel .participant-list article.is-self {
+  background: var(--accent-soft);
+  margin: 0 -10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border-bottom-color: transparent;
+}
+
+.member-note-toggle,
+.icon-action,
+.entry-actions button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.member-note-toggle:hover,
+.icon-action:hover,
+.entry-actions button:hover {
+  border-color: transparent;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.special-day-list,
+.meetup-list,
+.entry-list {
+  gap: 0;
+}
+
+.special-day-list article,
+.meetup-list article,
+.entry-list > article,
+.entry-row {
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
+  padding: 12px 4px;
+}
+
+.special-day-list article:last-child,
+.meetup-list article:last-child,
+.entry-list > article:last-child,
+.entry-row:last-child {
+  border-bottom: 0;
+}
+
+/* 5. Ledger single balance hero + compact toolbar + 4-col member tiles */
+.ledger-balance-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+}
+
+.ledger-balance-main {
+  display: grid;
+  gap: 6px;
+}
+
+.ledger-balance-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ledger-balance-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ledger-balance-amount {
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.ledger-balance-amount.is-negative {
+  color: var(--danger);
+}
+
+.ledger-balance-breakdown {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.ledger-balance-breakdown > div {
+  display: grid;
+  gap: 2px;
+}
+
+.ledger-balance-breakdown dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ledger-balance-breakdown dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.ledger-balance-breakdown dd.is-income {
+  color: var(--accent);
+}
+
+.ledger-balance-breakdown small {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-guide-panel.is-empty {
+  padding: 12px 16px;
+  background: var(--surface-subtle);
+  border-color: var(--line-soft);
+}
+
+.member-dues-summary-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.member-dues-summary-list article {
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  padding: 12px 14px;
+}
+
+.member-dues-summary-list article.has-unpaid {
+  border-color: rgba(176, 54, 40, 0.28);
+  background: var(--danger-soft);
+}
+
+.ledger-compact-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ledger-compact-tools .tool-chip {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* 6. Manage view: flat member list, inline password reset, collapsed left members, unified danger zone */
+.group-code-card {
+  word-break: keep-all;
+}
+
+.group-code-card em {
+  word-break: keep-all;
+  line-height: 1.45;
+}
+
+.member-management-list {
+  gap: 0;
+}
+
+.member-management-list article {
+  display: block;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
+  padding: 11px 2px;
+}
+
+.member-management-list article:last-child {
+  border-bottom: 0;
+}
+
+.member-management-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.member-management-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ghost-action {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ghost-action:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.ghost-action.is-danger {
+  color: var(--danger);
+}
+
+.ghost-action.is-danger:hover {
+  background: var(--danger-soft);
+}
+
+.inline-reset-form {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inline-reset-form input {
+  flex: 1 1 180px;
+  min-height: 36px;
+}
+
+.inline-reset-form button {
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+.left-members-details {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.left-members-details > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.left-members-list {
+  margin-top: 8px;
+}
+
+.treasurer-permission-card {
+  border-color: var(--line);
+  background: var(--surface-subtle);
+}
+
+.owner-transfer-card,
+.advanced-recovery-panel {
+  border: 1px solid rgba(176, 54, 40, 0.24);
+  background: var(--danger-soft);
+}
+
+/* Responsive adjustments */
+@media (max-width: 960px) {
+  .home-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 16px 36px;
+    gap: 16px;
+  }
+
+  .member-dues-summary-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .app-shell:not(.home-app) .app-header-inner {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 16px;
+  }
+
+  .app-shell:not(.home-app) .view-tabs.header-nav-tabs {
+    display: none;
+  }
+
+  .app-shell:not(.home-app) .workspace {
+    padding: 12px 12px 32px;
+  }
+
+  .ledger-balance-hero {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .ledger-balance-amount {
+    font-size: 26px;
+  }
+
+  .calendar-day {
+    min-height: 58px;
+    padding: 5px 4px;
+  }
+
+  .ghost-action {
+    min-height: 36px;
+  }
+}

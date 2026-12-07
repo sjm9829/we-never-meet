@@ -1,5 +1,4 @@
 import {
-  BanknoteArrowDown,
   CalendarPlus,
   ClipboardList,
   Copy,
@@ -12,7 +11,7 @@ import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { isMonth, meetupLabel } from '../lib/calendarUtils'
 import type { GroupState, LedgerTab, MeetupRecord, Participant, PaymentGuide } from '../groupTypes'
-import { MeetupEntryList, Metric } from './viewShared'
+import { MeetupEntryList } from './viewShared'
 import { useMobileLayout } from '../hooks/useMobileLayout'
 import { DueTargetDialog, MemberDueDetailDialog } from './LedgerDialogs'
 import { LedgerDueTools } from './LedgerDueTools'
@@ -314,39 +313,35 @@ function LedgerView({
 
   return (
     <div className="screen-stack">
-      <div className="ledger-role-pill-row">
-        <span
-          className={`ledger-role-pill${canManageLedger ? '' : ' readonly'}`}
-          role="status"
-          aria-label={canManageLedger ? '총무 모드' : '읽기 전용'}
-        >
-          {canManageLedger ? '총무 모드' : '읽기 전용'}
-        </span>
-        {canManageLedger ? (
-          <span className="ledger-role-pill-hint">납부 / 사용 / 회비장 편집 가능</span>
-        ) : (
-          <span className="ledger-role-pill-hint">조회만 가능합니다</span>
-        )}
-      </div>
-      <section className="metric-grid">
-        <Metric
-          icon={<PiggyBank size={19} />}
-          label="수입 합계"
-          value={krw.format(ledgerIncomeTotal)}
-          caption={incomeTotal > 0 ? `납부 ${krw.format(duesTotal)} + 기타 ${krw.format(incomeTotal)}` : '납부 입력'}
-        />
-        <Metric icon={<ReceiptText size={19} />} label="사용 합계" value={krw.format(expenseTotal)} caption="총무 입력" />
-        <Metric
-          icon={<BanknoteArrowDown size={19} />}
-          label="잔액"
-          value={krw.format(balance)}
-          caption={balance >= 0 ? '수입 - 사용' : '사용이 수입보다 많음'}
-          tone="primary"
-        />
-      </section>
-      <section className="mobile-ledger-summary" aria-label="회비 요약">
-        <strong>{krw.format(balance)}</strong>
-        <span>수입 {krw.format(ledgerIncomeTotal)} · 사용 {krw.format(expenseTotal)}</span>
+      <section className="panel ledger-balance-hero" aria-label="회비 요약">
+        <div className="ledger-balance-main">
+          <div className="ledger-balance-label-row">
+            <span className="ledger-balance-label">현재 잔액</span>
+            <span
+              className={`ledger-role-pill${canManageLedger ? '' : ' readonly'}`}
+              role="status"
+              aria-label={canManageLedger ? '총무 모드' : '읽기 전용'}
+            >
+              {canManageLedger ? '총무 모드' : '읽기 전용'}
+            </span>
+          </div>
+          <strong className={`ledger-balance-amount${balance < 0 ? ' is-negative' : ''}`}>
+            {krw.format(balance)}
+          </strong>
+        </div>
+        <dl className="ledger-balance-breakdown">
+          <div>
+            <dt>총 수입</dt>
+            <dd className="is-income">{krw.format(ledgerIncomeTotal)}</dd>
+            {incomeTotal > 0 && (
+              <small>납부 {krw.format(duesTotal)} + 기타 {krw.format(incomeTotal)}</small>
+            )}
+          </div>
+          <div>
+            <dt>총 사용</dt>
+            <dd className="is-expense">{krw.format(expenseTotal)}</dd>
+          </div>
+        </dl>
       </section>
       {(hasPaymentInfo || canManageLedger) && (
         <section className={`payment-guide-panel${hasPaymentInfo ? '' : ' is-empty'}`} aria-label="납부 안내">
