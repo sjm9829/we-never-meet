@@ -54,24 +54,8 @@ button.brand {
   cursor: pointer;
 }
 
-button.brand:hover .brand-mark,
-button.brand:focus-visible .brand-mark {
-  box-shadow: 0 0 0 3px var(--accent-tint);
-}
-
 .home-app .brand {
   margin-bottom: 24px;
-}
-
-.brand-mark {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 700;
 }
 
 .brand h1,
@@ -290,14 +274,7 @@ button.brand:focus-visible .brand-mark {
   gap: 8px;
 }
 
-.header-profile-group {
-  padding-right: 12px;
-  border-right: 1px solid var(--line);
-}
-
 .header-tools .link-menu summary,
-.header-tools .profile-menu summary,
-.header-home-action,
 .switch-room-action {
   min-width: 106px;
   justify-content: center;
@@ -321,25 +298,30 @@ button.brand:focus-visible .brand-mark {
   cursor: pointer;
 }
 
-.header-home-action {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 13px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-subtle);
-  color: var(--muted);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+.profile-menu summary .profile-menu-color {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
-.header-home-action:hover {
-  border-color: var(--line-strong);
-  background: #fff;
-  color: var(--ink);
+.profile-menu summary strong {
+  min-width: 0;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-menu summary small {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.profile-menu summary svg {
+  flex: 0 0 auto;
+  color: var(--muted);
 }
 
 .home-app .link-panel {
@@ -486,6 +468,34 @@ button.brand:focus-visible .brand-mark {
   text-align: left;
 }
 
+.profile-menu-footer {
+  padding: 8px 10px;
+  border-top: 1px solid var(--line-soft);
+  background: #fff;
+}
+
+.profile-menu-footer button {
+  width: 100%;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-menu-footer button:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
 .profile-menu-popover label {
   display: grid;
   gap: 6px;
@@ -530,8 +540,7 @@ button.brand:focus-visible .brand-mark {
 }
 
 .profile-secondary-action,
-.view-menu-secondary-action,
-.header-home-action {
+.view-menu-secondary-action {
   color: var(--muted);
 }
 

@@ -174,40 +174,55 @@ select {
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+.best-date-list .best-date-label {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .best-date-list button {
   min-width: 0;
-  min-height: 36px;
+  min-height: 30px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 11px;
-  border: 1px solid var(--accent-tint);
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--ink);
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-secondary);
   cursor: pointer;
   font: inherit;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 120ms ease, background-color 120ms ease;
 }
 
 .best-date-list button:hover {
-  border-color: var(--accent);
-  background: var(--card);
+  border-color: transparent;
+  background: var(--surface-soft);
+  color: var(--ink);
 }
 
 .best-date-list button.is-top {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent-strong);
+  font-weight: 700;
   box-shadow: none;
 }
 
-.best-date-list button.is-top em {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+.best-date-list button.is-top:hover {
+  background: var(--surface-soft);
+  color: var(--accent-strong);
 }
 
 .best-date-list button strong,
@@ -216,15 +231,6 @@ select {
   font-size: 12px;
   line-height: 1;
   white-space: nowrap;
-}
-
-.best-date-list button em {
-  padding: 3px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-style: normal;
-  font-weight: 700;
 }
 
 .availability-calendar.drag-select-enabled {
@@ -287,16 +293,16 @@ select {
   position: absolute;
   top: 7px;
   right: 7px;
-  width: 20px;
-  min-height: 20px;
+  width: auto;
+  min-height: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: #fff;
-  font-size: 12px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -538,9 +544,9 @@ select {
 }
 
 .participant-list .participant-status-card.is-self {
-  border-color: var(--accent-tint);
-  background: var(--success-soft);
-  box-shadow: inset 3px 0 0 var(--accent);
+  border-color: var(--line-soft);
+  background: transparent;
+  box-shadow: none;
 }
 
 .participant-status-summary {
@@ -569,10 +575,8 @@ select {
   white-space: nowrap;
 }
 
-.participant-status-card.is-self .participant-status-name i {
-  box-shadow:
-    0 0 0 3px var(--accent-soft),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+.participant-status-card.is-self .participant-status-name strong {
+  color: var(--ink);
 }
 
 .participant-status-actions {
@@ -619,9 +623,9 @@ select {
   height: 30px;
   display: inline-grid;
   place-items: center;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--surface-subtle);
+  background: transparent;
   color: var(--muted);
   cursor: pointer;
   list-style: none;
@@ -633,14 +637,14 @@ select {
 
 .member-note-menu summary:hover,
 .member-note-menu[open] summary {
-  border-color: var(--line-strong);
+  border-color: transparent;
   background: var(--surface-soft);
   color: var(--ink);
 }
 
 .member-note-menu summary.has-note {
-  border-color: var(--warning);
-  background: var(--warning-soft);
+  border-color: transparent;
+  background: transparent;
   color: var(--warning);
 }
 

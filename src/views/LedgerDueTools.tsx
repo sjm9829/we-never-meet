@@ -1,4 +1,4 @@
-import { BanknoteArrowDown, CheckCircle2, ClipboardList, Settings } from 'lucide-react'
+import { BanknoteArrowDown, ClipboardList, Settings } from 'lucide-react'
 import { useState } from 'react'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import type { Participant } from '../groupTypes'
@@ -50,7 +50,6 @@ export function LedgerDueTools({
       {canManageLedger && (
         <details className="ledger-entry-collapsible due-entry-collapsible dues-entry-panel" open={isMobileLayout ? undefined : true}>
           <summary>
-            <CheckCircle2 size={15} />
             납부 추가
           </summary>
           <form className="ledger-form dues" onSubmit={onAddDue}>
@@ -85,7 +84,6 @@ export function LedgerDueTools({
                 연속입력
               </label>
               <button type="submit" className="primary-action">
-                <CheckCircle2 size={16} />
                 납부 추가
               </button>
             </div>
@@ -167,7 +165,6 @@ export function LedgerDueTools({
                 <input name="memo" placeholder="회비" />
               </label>
               <button type="submit" className="primary-action">
-                <CheckCircle2 size={16} />
                 일괄 추가
               </button>
             </div>
@@ -195,7 +192,6 @@ export function LedgerDueTools({
               <input name="memo" placeholder="이자, 환급금" />
             </label>
             <button type="submit" className="primary-action">
-              <CheckCircle2 size={16} />
               수입 추가
             </button>
             {incomeFormError && <p className="form-error ledger-form-error">{incomeFormError}</p>}
