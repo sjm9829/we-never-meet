@@ -37,7 +37,6 @@ function HomeScreen({
       <header className="home-topbar">
         <div className="home-topbar-inner">
           <div className="brand">
-            <div className="brand-mark">W</div>
             <div>
               <h1>We Never Meet</h1>
               <p className="eyebrow">링크 하나로 일정 맞추고 회비까지 정리하는 모임 공간</p>

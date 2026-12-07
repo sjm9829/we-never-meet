@@ -349,6 +349,7 @@ function ScheduleView({
                     <span className="participant-status-name" title={member.nickname}>
                       <i style={{ background: member.color }} aria-hidden="true" />
                       <strong>{member.nickname}</strong>
+                      {isSelf && <em className="participant-self-tag">나</em>}
                     </span>
                     <div className="participant-status-actions">
                       <b>{count}일</b>

@@ -1,14 +1,7 @@
 import {
-  CheckCircle2,
   Copy,
-  Crown,
   KeyRound,
-  Landmark,
-  ReceiptText,
-  RefreshCw,
   UserMinus,
-  UserPlus,
-  X,
 } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -124,7 +117,6 @@ function ManageView({
               <input value={groupNameDraft} onChange={(event) => onChangeGroupNameDraft(event.currentTarget.value)} />
             </label>
             <button type="submit" className="primary-action">
-              <CheckCircle2 size={16} />
               이름 변경
             </button>
           </form>
@@ -135,7 +127,6 @@ function ManageView({
             onChange={() => setPaymentGuideStatus('idle')}
           >
             <div className="section-title payment-guide-title">
-              <Landmark size={17} />
               <h4>납부 안내</h4>
             </div>
             <label>
@@ -155,7 +146,6 @@ function ManageView({
               <input name="memo" placeholder="예: 입금자명은 닉네임으로 적어주세요." defaultValue={group.paymentGuide.memo} />
             </label>
             <button type="submit" className="secondary-action">
-              <CheckCircle2 size={16} />
               안내 저장
             </button>
             {paymentGuideStatus === 'saved' && <small className="payment-guide-status">납부 안내를 저장했습니다.</small>}
@@ -203,47 +193,6 @@ function ManageView({
             </div>
           </div>
           <div className="permission-management-list">
-            <form className="owner-transfer-card" onSubmit={submitOwnerTransfer}>
-              <div className="permission-card-title">
-                <span>모임장 이전</span>
-              </div>
-              <div className="permission-card-summary">
-                <strong>다른 멤버에게 권한 넘기기</strong>
-              </div>
-              <div className="permission-card-control-row">
-                <select
-                  aria-label="새 모임장"
-                  value={ownerTransferParticipantId}
-                  onChange={(event) => {
-	                    changeOwnerTransferParticipant(event.currentTarget.value)
-                  }}
-                >
-                  {ownerTransferCandidates.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.nickname}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="submit"
-                  className="danger-action owner-transfer-action"
-                  disabled={
-                    ownerTransferCandidates.length === 0 ||
-                    !ownerTransferParticipantId ||
-                    ownerTransferStatus === 'saving'
-                  }
-                >
-                  <Crown size={16} />
-                  넘기기
-                </button>
-              </div>
-              {(ownerTransferStatus === 'saved' || ownerTransferError) && (
-                <small className={ownerTransferError ? 'form-error' : undefined}>
-                  {ownerTransferError ?? '모임장 권한을 넘겼습니다.'}
-                </small>
-              )}
-            </form>
-
             <div className="treasurer-permission-card">
               <div className="permission-card-title">
                 <span>총무 지정/해제</span>
@@ -276,7 +225,6 @@ function ManageView({
                     if (selectedTreasurerCandidate) onAssignTreasurer(selectedTreasurerCandidate)
                   }}
                 >
-                  {selectedTreasurerIsCurrent ? <X size={15} /> : <ReceiptText size={16} />}
                   {selectedTreasurerIsCurrent ? '해제' : '지정'}
                 </button>
               </div>
@@ -284,12 +232,47 @@ function ManageView({
           </div>
           <section className="advanced-recovery-panel">
             <div className="advanced-recovery-heading">
-              <span>모임장 링크 재발급</span>
+              <span>위험 작업</span>
             </div>
+            <form className="owner-transfer-card" onSubmit={submitOwnerTransfer}>
+              <div className="permission-card-summary">
+                <strong>모임장 이전 — 다른 멤버에게 권한 넘기기</strong>
+              </div>
+              <div className="permission-card-control-row">
+                <select
+                  aria-label="새 모임장"
+                  value={ownerTransferParticipantId}
+                  onChange={(event) => {
+                    changeOwnerTransferParticipant(event.currentTarget.value)
+                  }}
+                >
+                  {ownerTransferCandidates.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.nickname}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  className="danger-action owner-transfer-action"
+                  disabled={
+                    ownerTransferCandidates.length === 0 ||
+                    !ownerTransferParticipantId ||
+                    ownerTransferStatus === 'saving'
+                  }
+                >
+                  넘기기
+                </button>
+              </div>
+              {(ownerTransferStatus === 'saved' || ownerTransferError) && (
+                <small className={ownerTransferError ? 'form-error' : undefined}>
+                  {ownerTransferError ?? '모임장 권한을 넘겼습니다.'}
+                </small>
+              )}
+            </form>
             <div className="advanced-recovery-actions">
               <p>모임장 링크가 외부에 노출됐거나 더 이상 안전하지 않을 때만 사용하세요.</p>
               <button type="button" className="danger-action owner-rotate-action" onClick={onRotateOwnerLink}>
-                <RefreshCw size={16} />
                 모임장 링크 재발급
               </button>
             </div>
@@ -337,7 +320,6 @@ function ManageView({
               className="primary-action"
               disabled={!createDraft.nickname.trim() || createDraft.password.trim().length < 4 || createStatus === 'saving'}
             >
-              <UserPlus size={16} />
               멤버 추가
             </button>
             {createStatus === 'saved' && <small>멤버가 추가됐습니다.</small>}

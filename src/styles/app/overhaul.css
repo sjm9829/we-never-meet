@@ -20,13 +20,6 @@
   gap: 10px;
 }
 
-.app-shell:not(.home-app) .brand-mark {
-  width: 34px;
-  height: 34px;
-  font-size: 15px;
-  border-radius: 9px;
-}
-
 .app-shell:not(.home-app) .brand-name {
   font-size: 11px;
   font-weight: 500;
@@ -97,8 +90,6 @@
   gap: 8px;
 }
 
-.app-shell:not(.home-app) .header-identity,
-.app-shell:not(.home-app) .header-home-action,
 .app-shell:not(.home-app) .header-tools .link-menu summary,
 .app-shell:not(.home-app) .header-tools .profile-menu summary {
   min-height: 34px;
@@ -110,15 +101,40 @@
   font-weight: 600;
 }
 
-.app-shell:not(.home-app) .header-home-action {
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted);
+.app-shell:not(.home-app) .header-tools .profile-menu summary {
+  width: auto;
+  min-width: 0;
 }
 
-.app-shell:not(.home-app) .header-home-action:hover {
-  background: var(--surface-soft);
-  color: var(--ink);
+.app-shell:not(.home-app) .profile-menu summary .profile-menu-color {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.app-shell:not(.home-app) .profile-menu summary strong {
+  min-width: 0;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell:not(.home-app) .profile-menu summary small {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.app-shell:not(.home-app) .profile-menu summary svg {
+  flex: 0 0 auto;
+  color: var(--muted);
+  transition: transform 120ms ease;
+}
+
+.app-shell:not(.home-app) .profile-menu[open] summary svg {
+  transform: rotate(180deg);
 }
 
 .app-shell:not(.home-app) .workspace {
@@ -148,13 +164,6 @@
   padding: 0;
   border: 0;
   margin: 0;
-}
-
-.home-topbar .brand-mark {
-  width: 36px;
-  height: 36px;
-  font-size: 16px;
-  border-radius: 9px;
 }
 
 .home-topbar .brand h1 {
@@ -425,11 +434,17 @@
   color: #fff;
 }
 
-.calendar-day.is-selected::after {
-  width: 16px;
-  height: 16px;
+.calendar-day.is-selected::after,
+.calendar-day.is-top-recommendation::after {
+  width: auto;
+  height: auto;
+  min-height: 0;
   top: 7px;
   right: 7px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--accent);
   font-size: 10px;
 }
 
@@ -477,24 +492,33 @@
 }
 
 .side-panel .participant-list article.is-self {
-  background: var(--accent-soft);
-  margin: 0 -10px;
-  padding: 9px 10px;
-  border-radius: 8px;
-  border-bottom-color: transparent;
+  background: transparent;
+  margin: 0;
+  padding: 9px 2px;
+  border-radius: 0;
 }
 
-.member-note-toggle,
+.participant-self-tag {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.member-note-menu summary,
 .icon-action,
-.entry-actions button {
-  border-color: transparent;
+.entry-row-actions button {
+  border: 0;
   background: transparent;
   color: var(--muted);
 }
 
-.member-note-toggle:hover,
+.member-note-menu summary:hover,
+.member-note-menu[open] summary,
 .icon-action:hover,
-.entry-actions button:hover {
+.entry-row-actions button:hover {
   border-color: transparent;
   background: var(--surface-soft);
   color: var(--ink);
@@ -747,15 +771,88 @@
   margin-top: 8px;
 }
 
+/* 모임 설정 서브박스 해체: 1px 상단 구분선으로 이어지는 세로 설정 섹션 */
+.settings-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.group-code-card,
+.share-settings-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 14px 18px;
+}
+
+.share-settings-card {
+  border-top: 1px solid var(--line-soft);
+  align-content: start;
+}
+
+.group-code-card {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px 12px;
+}
+
+.group-code-card strong {
+  white-space: nowrap;
+}
+
+.group-code-card em {
+  grid-column: 1 / -1;
+}
+
+.group-code-card button {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.group-code-card small {
+  grid-column: 1 / -1;
+}
+
+/* 권한 관리 서브박스 해체: 총무 지정 설정 행 + 1px 구분선 아래 위험 작업 */
+.permission-management-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+}
+
 .treasurer-permission-card {
-  border-color: var(--line);
-  background: var(--surface-subtle);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 14px 18px;
 }
 
 .owner-transfer-card,
 .advanced-recovery-panel {
-  border: 1px solid rgba(176, 54, 40, 0.24);
-  background: var(--danger-soft);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.advanced-recovery-panel {
+  margin: 0;
+  padding: 12px 18px 18px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.advanced-recovery-heading {
+  min-height: 0;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.owner-transfer-card {
+  gap: 8px;
+  padding: 0;
+}
+
+.advanced-recovery-actions p {
+  color: var(--muted);
 }
 
 /* Responsive adjustments */
@@ -803,4 +900,32 @@
   .ghost-action {
     min-height: 36px;
   }
+
+  .best-date-summary .best-date-label {
+    flex: 0 0 auto;
+    margin-right: 4px;
+  }
+}
+
+/* Fix recommendation top item contrast across desktop & mobile */
+.best-date-summary .best-date-list button.is-top {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 0;
+  border-radius: 6px;
+  padding: 0 8px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.best-date-summary .best-date-list button.is-top strong,
+.best-date-summary .best-date-list button.is-top em {
+  color: var(--accent-strong);
+  background: transparent;
+  padding: 0;
+}
+
+.best-date-summary .best-date-list button.is-top:hover {
+  background: var(--accent-tint);
+  color: var(--accent-strong);
 }

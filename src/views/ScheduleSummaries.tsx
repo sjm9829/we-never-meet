@@ -1,5 +1,11 @@
 import type { MeetupRecord, Participant, SpecialDay } from '../groupTypes'
-import { formatKoreanMonthDay } from '../lib/calendarUtils'
+
+const weekdayNames = ['일', '월', '화', '수', '목', '금', '토']
+
+function compactKoreanDate(date: string, weekday: number) {
+  const [, month, day] = date.split('-')
+  return `${Number(month)}/${Number(day)} (${weekdayNames[weekday]})`
+}
 
 export type DateRecommendation = {
   date: string
@@ -22,6 +28,7 @@ export function BestDateSummary({
         <p>아직 가능한 날짜가 없습니다.</p>
       ) : (
         <div className="best-date-list">
+          <span className="best-date-label">추천</span>
           {recommendations.map((recommendation, index) => (
             <button
               key={recommendation.date}
@@ -29,16 +36,8 @@ export function BestDateSummary({
               className={index === 0 ? 'is-top' : undefined}
               onClick={() => onFocusDate(recommendation.date)}
             >
-              <strong>{formatKoreanMonthDay(recommendation.date, recommendation.weekday)}</strong>
-              {index === 0 ? (
-                <em>{recommendation.isAllAvailable ? '최대 · 전원 가능' : `최대 · ${recommendation.availableMembers.length}명`}</em>
-              ) : recommendation.isPreferredDay ? (
-                <em>{recommendation.isAllAvailable ? '전원 가능 · 선호일' : `${recommendation.availableMembers.length}명 · 선호일`}</em>
-              ) : recommendation.isAllAvailable ? (
-                <em>전원 가능</em>
-              ) : (
-                <em>{recommendation.availableMembers.length}명 가능</em>
-              )}
+              {compactKoreanDate(recommendation.date, recommendation.weekday)}
+              {recommendation.isAllAvailable ? ' · 전원' : ` · ${recommendation.availableMembers.length}명`}
             </button>
           ))}
         </div>

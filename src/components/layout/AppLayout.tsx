@@ -1,6 +1,5 @@
 import {
   CalendarCheck,
-  House,
   PiggyBank,
 } from 'lucide-react'
 import type { Dispatch, FormEvent, ReactNode, SetStateAction } from 'react'
@@ -100,7 +99,6 @@ export function AppLayout({
       <aside className="sidebar">
         <div className="app-header-inner">
           <button type="button" className="brand app-brand-home" aria-label="달력으로 이동" onClick={() => changeView('schedule')}>
-            <div className="brand-mark">W</div>
             <div className="brand-copy">
               <strong className="brand-name">We Never Meet</strong>
               <div className="brand-title-row">
@@ -158,6 +156,17 @@ export function AppLayout({
           />
 
           <div className="header-tools">
+            <LinkMenu
+              canCopyMemberLink={canCopyMemberLink}
+              copied={copied}
+              copyLink={copyLink}
+              isOwner={isOwner}
+              memberUrl={memberUrl}
+              open={linkMenuOpen}
+              ownerUrl={ownerUrl}
+              setOpen={setLinkMenuOpen}
+              setProfileMenuOpen={setProfileMenuOpen}
+            />
             <ProfileMenu
               displayRoleLabel={displayRoleLabel}
               isOwner={isOwner}
@@ -173,25 +182,8 @@ export function AppLayout({
               setLinkMenuOpen={setLinkMenuOpen}
               setOpen={setProfileMenuOpen}
               setProfileError={setProfileError}
+              openOwnerLoginHome={onOpenOwnerLoginHome}
             />
-
-            <div className="header-action-group">
-              <LinkMenu
-                canCopyMemberLink={canCopyMemberLink}
-                copied={copied}
-                copyLink={copyLink}
-                isOwner={isOwner}
-                memberUrl={memberUrl}
-                open={linkMenuOpen}
-                ownerUrl={ownerUrl}
-                setOpen={setLinkMenuOpen}
-                setProfileMenuOpen={setProfileMenuOpen}
-              />
-              <button type="button" className="header-home-action" onClick={onOpenOwnerLoginHome}>
-                <House size={16} />
-                처음 화면으로
-              </button>
-            </div>
           </div>
         </div>
       </aside>

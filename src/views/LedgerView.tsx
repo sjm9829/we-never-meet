@@ -1,14 +1,11 @@
 import {
   CalendarPlus,
-  ClipboardList,
   Copy,
-  Landmark,
-  PiggyBank,
   ReceiptText,
   Settings,
 } from 'lucide-react'
 import { useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent } from 'react'
 import { isMonth, meetupLabel } from '../lib/calendarUtils'
 import type { GroupState, LedgerTab, MeetupRecord, Participant, PaymentGuide } from '../groupTypes'
 import { MeetupEntryList } from './viewShared'
@@ -24,7 +21,6 @@ import { useLedgerFilters } from '../hooks/useLedgerFilters'
 type LedgerTabDefinition = {
   id: LedgerTab
   label: string
-  icon: ReactNode
 }
 
 type LedgerFormErrorKey = 'due' | 'bulkDue' | 'income' | 'expense' | 'meetup'
@@ -43,17 +39,14 @@ const LEDGER_TABS: LedgerTabDefinition[] = [
   {
     id: 'dues',
     label: '납부내역',
-    icon: <PiggyBank size={16} />,
   },
   {
     id: 'expenses',
     label: '사용내역',
-    icon: <ReceiptText size={16} />,
   },
   {
     id: 'records',
     label: '모임기록',
-    icon: <ClipboardList size={16} />,
   },
 ]
 
@@ -346,7 +339,6 @@ function LedgerView({
       {(hasPaymentInfo || canManageLedger) && (
         <section className={`payment-guide-panel${hasPaymentInfo ? '' : ' is-empty'}`} aria-label="납부 안내">
           <div className="payment-guide-heading">
-            <Landmark size={18} />
             <div>
               <strong>납부 안내</strong>
               <span>{hasPaymentInfo ? '회비 입금 정보' : '모임 관리에서 계좌와 안내 문구를 저장하세요.'}</span>
@@ -451,7 +443,6 @@ function LedgerView({
               key={tab.id}
               active={activeTab === tab.id}
               label={tab.label}
-              icon={tab.icon}
               onClick={() => onChangeTab(tab.id)}
             />
           ))}
