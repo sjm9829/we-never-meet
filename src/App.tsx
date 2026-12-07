@@ -431,6 +431,7 @@ function App() {
       <ParticipantEntryScreen
         roleLabelText={roleLabel(session.role)}
         groupName={group.name}
+        existingParticipants={activeParticipants}
         entryError={entryError}
         onSubmit={enterGroup}
       />
