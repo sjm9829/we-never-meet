@@ -13,7 +13,7 @@
   position: relative;
   padding: 0;
   border-bottom: 1px solid var(--line);
-  background: #edf3ef;
+  background: var(--card);
 }
 
 .app-header-inner {
@@ -56,7 +56,7 @@ button.brand {
 
 button.brand:hover .brand-mark,
 button.brand:focus-visible .brand-mark {
-  box-shadow: 0 0 0 3px rgba(49, 91, 75, 0.16);
+  box-shadow: 0 0 0 3px var(--accent-tint);
 }
 
 .home-app .brand {
@@ -68,10 +68,10 @@ button.brand:focus-visible .brand-mark {
   height: 48px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
-  background: #20322e;
-  color: #f7f3ec;
-  font-weight: 900;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
 }
 
 .brand h1,
@@ -87,7 +87,7 @@ button.brand:focus-visible .brand-mark {
   overflow: hidden;
   color: var(--ink);
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.12;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -123,7 +123,7 @@ button.brand:focus-visible .brand-mark {
   overflow: hidden;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -133,7 +133,7 @@ button.brand:focus-visible .brand-mark {
   margin: 0 0 5px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0;
   text-transform: uppercase;
 }
@@ -147,7 +147,7 @@ button.brand:focus-visible .brand-mark {
 .record-list article,
 .participant-list article {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--card);
 }
 
@@ -178,7 +178,7 @@ button.brand:focus-visible .brand-mark {
   width: 12px;
   height: 12px;
   flex: 0 0 auto;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
@@ -204,11 +204,11 @@ button.brand:focus-visible .brand-mark {
   flex: 0 0 auto;
   min-height: 24px;
   padding: 0 8px;
-  border-radius: 999px;
-  background: #e3f4eb;
-  color: #1d6a46;
+  border-radius: var(--radius-pill);
+  background: var(--success-soft);
+  color: var(--success);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .identity-card small,
@@ -238,16 +238,16 @@ button.brand:focus-visible .brand-mark {
   gap: 10px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .nav-button.active {
-  border-color: #c9d8d0;
+  border-color: var(--line);
   background: #fff;
-  box-shadow: 0 8px 18px rgba(32, 50, 46, 0.07);
+  box-shadow: var(--shadow-xs);
 }
 
 .link-panel {
@@ -292,7 +292,7 @@ button.brand:focus-visible .brand-mark {
 
 .header-profile-group {
   padding-right: 12px;
-  border-right: 1px solid #d5e0da;
+  border-right: 1px solid var(--line);
 }
 
 .header-tools .link-menu summary,
@@ -311,12 +311,12 @@ button.brand:focus-visible .brand-mark {
   justify-content: center;
   gap: 7px;
   padding: 0 13px;
-  border: 1px solid #b9cfc4;
-  border-radius: 8px;
-  background: #20322e;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--accent);
   color: #fff;
   font: inherit;
-  font-weight: 900;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -327,17 +327,17 @@ button.brand:focus-visible .brand-mark {
   align-items: center;
   gap: 7px;
   padding: 0 13px;
-  border: 1px solid #cfdad3;
-  border-radius: 8px;
-  background: #f8faf8;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
   color: var(--muted);
   font: inherit;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .header-home-action:hover {
-  border-color: #b9cfc4;
+  border-color: var(--line-strong);
   background: #fff;
   color: var(--ink);
 }
@@ -370,7 +370,7 @@ button.brand:focus-visible .brand-mark {
   justify-content: center;
   gap: 7px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: #fff;
   color: var(--ink);
 }
@@ -397,10 +397,10 @@ button.brand:focus-visible .brand-mark {
   gap: 7px;
   padding: 0 13px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: #fff;
   color: var(--ink);
-  font-weight: 900;
+  font-weight: 700;
   list-style: none;
   cursor: pointer;
 }
@@ -423,9 +423,9 @@ button.brand:focus-visible .brand-mark {
   gap: 8px;
   padding: 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: #fff;
-  box-shadow: 0 14px 30px rgba(32, 50, 46, 0.12);
+  box-shadow: var(--shadow-popover);
 }
 
 .profile-menu-stack {
@@ -448,29 +448,29 @@ button.brand:focus-visible .brand-mark {
   gap: 8px;
   padding: 10px;
   border: 0;
-  border-top: 1px solid #ead5ce;
+  border-top: 1px solid var(--line-strong);
   border-radius: 0;
-  background: #fff8f5;
+  background: var(--danger-soft);
   box-shadow: none;
 }
 
 .profile-menu-danger label {
   display: grid;
   gap: 6px;
-  color: #9b3f21;
+  color: var(--danger);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .profile-menu-danger input {
   width: 100%;
   min-height: 38px;
   padding: 0 10px;
-  border: 1px solid #ead5ce;
-  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   color: var(--ink);
   font: inherit;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .profile-menu-danger .text-danger-action {
@@ -479,9 +479,9 @@ button.brand:focus-visible .brand-mark {
 }
 
 .profile-menu-danger small {
-  color: #9b3f21;
+  color: var(--danger);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.4;
   text-align: left;
 }
@@ -491,7 +491,7 @@ button.brand:focus-visible .brand-mark {
   gap: 6px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .profile-menu-popover input {
@@ -499,10 +499,10 @@ button.brand:focus-visible .brand-mark {
   min-height: 38px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
   font: inherit;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .link-menu-popover button,
@@ -514,7 +514,7 @@ button.brand:focus-visible .brand-mark {
   justify-content: center;
   gap: 7px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: #fff;
   color: var(--ink);
   font: inherit;
@@ -525,7 +525,7 @@ button.brand:focus-visible .brand-mark {
 .profile-menu-popover small {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   text-align: center;
 }
 
@@ -587,9 +587,9 @@ button.brand:focus-visible .brand-mark {
   gap: 0;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 10px 24px rgba(32, 50, 46, 0.08);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  box-shadow: none;
 }
 
 .view-tabs .nav-button {
@@ -601,7 +601,7 @@ button.brand:focus-visible .brand-mark {
   padding: 0 26px;
   justify-content: center;
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -614,11 +614,11 @@ button.brand:focus-visible .brand-mark {
 }
 
 .view-tabs > .nav-button:first-child {
-  border-radius: 8px 0 0 8px;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
 }
 
 .view-tabs > .nav-button:last-child {
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .view-menu summary {
@@ -626,7 +626,7 @@ button.brand:focus-visible .brand-mark {
   min-width: 142px;
   justify-content: center;
   border: 0;
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
   padding: 0 22px;
   background: #fff;
   font-size: 20px;
@@ -634,7 +634,7 @@ button.brand:focus-visible .brand-mark {
 
 .view-tabs .nav-button.active,
 .view-menu.active summary {
-  background: #20322e;
+  background: var(--accent);
   color: #fff;
   box-shadow: none;
 }
@@ -647,8 +647,8 @@ button.brand:focus-visible .brand-mark {
   bottom: 7px;
   left: 16px;
   height: 3px;
-  border-radius: 999px;
-  background: #f6d475;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
 }
 
 .view-menu summary {
@@ -667,8 +667,8 @@ button.brand:focus-visible .brand-mark {
 }
 
 .view-menu-popover .nav-button.active {
-  border-color: #20322e;
-  background: #20322e;
+  border-color: var(--accent);
+  background: var(--accent);
   color: #fff;
 }
 

@@ -89,17 +89,17 @@
 
 .schedule-tool-section .panel {
   overflow: hidden;
-  border: 1px solid #dfe7f0;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 18px 38px rgba(16, 34, 53, 0.07);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow-xs);
 }
 
 .schedule-tool-section .panel-header {
   border-bottom: 1px solid var(--line);
   min-height: 52px;
   padding: 0 14px;
-  background: linear-gradient(180deg, #ffffff 0, #f8fafc 100%);
+  background: var(--card);
 }
 
 .schedule-tool-section .panel-header h3 {
@@ -108,9 +108,9 @@
 }
 
 .schedule-tool-section .record-add-toggle {
-  border-color: #d9e5f3;
-  background: #f8fbff;
-  color: #1d4ed8;
+  border-color: var(--line);
+  background: var(--surface-subtle);
+  color: var(--accent-strong);
   box-shadow: none;
 }
 
@@ -122,14 +122,14 @@
 .schedule-tool-section .record-list article,
 .schedule-tool-section .entry-row {
   border: 0;
-  border-bottom: 1px solid #ecf1f6;
+  border-bottom: 1px solid var(--line-soft);
   border-radius: 0;
   background: transparent;
   padding: 12px 14px;
 }
 
 .schedule-tool-section .entry-row:hover {
-  background: #fbfdff;
+  background: var(--surface-subtle);
 }
 
 .schedule-tool-section .entry-row strong {
@@ -137,19 +137,19 @@
 }
 
 .schedule-tool-section .entry-row span {
-  color: #5d6b7a;
+  color: var(--ink-secondary);
 }
 
 .schedule-tool-section .empty-entry-row {
-  background: #fbfdff;
+  background: var(--surface-subtle);
 }
 
 .schedule-tool-section .empty-entry-row strong {
-  color: #263445;
+  color: var(--ink-secondary);
 }
 
 .schedule-tool-section .empty-entry-row span {
-  color: #7a8795;
+  color: var(--muted);
 }
 
 .schedule-tool-section .entry-row-actions {
@@ -162,7 +162,7 @@
   height: 34px;
   min-height: 34px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: #fff;
 }
 
@@ -172,8 +172,8 @@
 }
 
 .schedule-tool-section .entry-add-form {
-  border: 1px dashed #c9d8eb;
-  background: #f8fbff;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-subtle);
   margin: 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }

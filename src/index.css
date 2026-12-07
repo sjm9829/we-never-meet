@@ -7,20 +7,33 @@
 }
 
 :root {
-  --surface: #f4f6f8;
-  --surface-soft: #e8edf2;
+  --surface: #faf8f5;
+  --surface-soft: #f2eee8;
+  --surface-subtle: #f7f4ef;
   --card: #ffffff;
-  --ink: #17202a;
-  --muted: #667382;
-  --line: #dbe2ea;
-  --line-soft: #e7edf3;
-  --accent: #2563eb;
-  --accent-strong: #1d4ed8;
-  --accent-soft: #eaf1ff;
-  --accent-tint: #cfe0ff;
-  --success: #16825d;
-  --success-soft: #e8f6ef;
-  --warning: #d18400;
+  --ink: #1f1d1a;
+  --ink-secondary: #4a453f;
+  --muted: #665f57;
+  --line: #e6e0d6;
+  --line-soft: #efeae2;
+  --line-strong: #d5cdc0;
+  --accent: #2c6e55;
+  --accent-strong: #225844;
+  --accent-soft: #ebf5f0;
+  --accent-tint: #c8e2d5;
+  --success: #2c6e55;
+  --success-soft: #ebf5f0;
+  --warning: #92520a;
+  --warning-soft: #fdf3e3;
+  --danger: #b03628;
+  --danger-soft: #fdf0ee;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-xs: 0 1px 2px rgba(31, 29, 26, 0.04);
+  --shadow-sm: 0 2px 8px rgba(31, 29, 26, 0.06);
+  --shadow-popover: 0 8px 24px rgba(31, 29, 26, 0.1);
   font-family:
     'Pretendard Variable', Pretendard, system-ui, -apple-system, BlinkMacSystemFont,
     'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
@@ -54,6 +67,18 @@ select {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgba(47, 93, 73, 0.22);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.metric strong,
+.entry-amount-stack b,
+.entry-row b,
+.best-date-list button strong,
+.mobile-ledger-summary strong,
+.member-dues-summary dd,
+.payment-guide-details dd,
+.member-due-table,
+.calendar-day strong {
+  font-variant-numeric: tabular-nums;
 }
