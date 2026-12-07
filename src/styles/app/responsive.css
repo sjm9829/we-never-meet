@@ -281,11 +281,11 @@
   }
 
   .schedule-workspace .calendar-day.saturday.is-top-recommendation > strong {
-    color: var(--accent);
+    color: var(--ink);
   }
 
   .schedule-workspace .calendar-day.selected {
-    background: var(--success-soft);
+    background: var(--accent-soft);
   }
 
   .schedule-workspace .mobile-date-detail {
