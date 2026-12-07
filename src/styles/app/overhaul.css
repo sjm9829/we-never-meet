@@ -929,3 +929,100 @@
   background: var(--accent-tint);
   color: var(--accent-strong);
 }
+
+/* Participant entry screen with existing nickname picker */
+.landing-panel.entry-panel {
+  width: min(440px, 100%);
+  padding: 28px;
+  border-radius: var(--radius-md);
+}
+
+.landing-panel.entry-panel h1 {
+  font-size: 26px;
+  margin-top: 4px;
+}
+
+.entry-nickname-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.entry-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.entry-field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.entry-member-picker {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+
+.entry-member-picker-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.entry-member-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.entry-member-option {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.entry-member-option:hover {
+  background: var(--surface-soft);
+}
+
+.entry-member-option.is-selected {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.entry-member-option i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.entry-submit-action {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 2px;
+  border-radius: 8px;
+}
