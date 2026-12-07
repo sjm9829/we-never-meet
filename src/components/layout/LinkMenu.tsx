@@ -1,4 +1,4 @@
-import { ClipboardList, Copy, Crown } from 'lucide-react'
+import { Copy, Crown } from 'lucide-react'
 import type { Dispatch, SetStateAction } from 'react'
 import { copiedLabel } from '../../appState'
 
@@ -36,7 +36,6 @@ export function LinkMenu({
       }}
     >
       <summary>
-        <ClipboardList size={16} />
         입장 링크
       </summary>
       <div className="link-menu-popover">

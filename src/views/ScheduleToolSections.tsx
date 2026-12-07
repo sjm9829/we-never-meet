@@ -1,4 +1,4 @@
-import { CalendarPlus, CheckCircle2, Pencil, Trash2, X } from 'lucide-react'
+import { CalendarPlus, CheckCircle2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { formatSpecialDaySummary } from '../lib/calendarUtils'
@@ -73,12 +73,13 @@ export function ScheduleToolSections({
                 </div>
                 <button
                   type="button"
-                  className={`record-add-toggle icon-action${openRecordAddRow === 'specialDay' ? ' is-active' : ''}`}
+                  className={`record-add-toggle${openRecordAddRow === 'specialDay' ? ' is-active' : ''}`}
                   aria-label="특별한 날 추가"
                   title="특별한 날 추가"
                   onClick={() => setOpenRecordAddRow((current) => (current === 'specialDay' ? null : 'specialDay'))}
                 >
-                  <CalendarPlus size={16} />
+                  <Plus size={14} />
+                  추가
                 </button>
               </div>
               <div className="record-list special-day-list">
@@ -222,12 +223,13 @@ export function ScheduleToolSections({
                 </div>
                 <button
                   type="button"
-                  className={`record-add-toggle icon-action${openRecordAddRow === 'meetup' ? ' is-active' : ''}`}
+                  className={`record-add-toggle${openRecordAddRow === 'meetup' ? ' is-active' : ''}`}
                   aria-label="모임 기록 추가"
                   title="모임 기록 추가"
                   onClick={() => setOpenRecordAddRow((current) => (current === 'meetup' ? null : 'meetup'))}
                 >
-                  <CalendarPlus size={16} />
+                  <Plus size={14} />
+                  추가
                 </button>
               </div>
               <MeetupEntryList

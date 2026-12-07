@@ -337,7 +337,7 @@
     width: 28px;
     height: 28px;
     border-color: transparent;
-    background: var(--surface-soft);
+    background: transparent;
   }
 
   .schedule-workspace .monthly-note-list {
@@ -393,13 +393,12 @@
   }
 
   .schedule-workspace .record-panel-inline .record-add-toggle {
-    width: 34px;
-    min-width: 34px;
-    height: 34px;
+    width: auto;
+    min-width: 0;
     min-height: 34px;
-    border-color: var(--line);
-    border-radius: var(--radius-sm);
-    background: #fff;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
     box-shadow: none;
   }
 
