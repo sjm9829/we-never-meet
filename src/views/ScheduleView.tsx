@@ -1,9 +1,6 @@
 import {
-  CalendarCheck,
-  CalendarPlus,
   MousePointer2,
   StickyNote,
-  UsersRound,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, PointerEvent as ReactPointerEvent } from 'react'
@@ -22,7 +19,6 @@ import type { GroupState, MemberNote, MeetupRecord, Participant, SpecialDay } fr
 import { MobileDateDetail } from './ScheduleMobileDateDetail'
 import { ScheduleToolSections } from './ScheduleToolSections'
 import type { MobileScheduleTool, SpecialDayDraft } from '../types/ui'
-import { Metric } from './viewShared'
 import { today } from '../lib/calendarUtils'
 import { useMobileLayout } from '../hooks/useMobileLayout'
 import { BestDateSummary, CalendarDayMobileSummary } from './ScheduleSummaries'
@@ -212,7 +208,6 @@ function ScheduleView({
   const focusedAvailableMembers = focusedCell ? availableParticipantsForDate(group, focusedCell.date) : []
   const focusedSpecialDays = focusedCell ? specialDaysForDate(group.specialDays, focusedCell.date) : []
   const focusedMeetups = focusedCell ? meetupsForDate(group.meetups, focusedCell.date) : []
-  const ownAvailabilityCount = group.availability.filter((entry) => entry.participantId === participant.id && entry.date.startsWith(month)).length
   const recommendedDates = useMemo(
     () =>
       selectRecommendedDates(
@@ -247,32 +242,6 @@ function ScheduleView({
 
   return (
     <div className="screen-stack">
-      <section className="metric-grid">
-        <Metric
-          icon={<UsersRound size={19} />}
-          label="입장 멤버"
-          value={`${activeParticipantCount}명`}
-          caption="닉네임 기준"
-        />
-        <Metric
-          icon={<CalendarCheck size={19} />}
-          label="내가 찍은 날짜"
-          value={`${ownAvailabilityCount}일`}
-          caption={formatMonthLabel(month)}
-        />
-        <Metric
-          icon={<CalendarPlus size={19} />}
-          label="모임 기록"
-          value={`${group.meetups.length}개`}
-          caption="캘린더에 표시"
-        />
-      </section>
-      <section className="mobile-compact-summary" aria-label="일정 요약">
-        <span>입장 {activeParticipantCount}명</span>
-        <span>내 선택 {ownAvailabilityCount}일</span>
-        <span>기록 {group.meetups.length}개</span>
-      </section>
-
       <section className="schedule-layout">
         <div className="panel calendar-panel">
           <div className="panel-header">

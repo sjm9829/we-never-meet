@@ -4,18 +4,15 @@ import {
   Crown,
   KeyRound,
   Landmark,
-  LockKeyhole,
   ReceiptText,
   RefreshCw,
   UserMinus,
   UserPlus,
-  UsersRound,
   X,
 } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { GroupState, Participant, PaymentGuide } from '../groupTypes'
-import { Metric } from './viewShared'
 import { groupCodeLabel, isActiveParticipant } from '../lib/participantUtils'
 import { useMobileLayout } from '../hooks/useMobileLayout'
 import { useManageDrafts } from '../hooks/useManageDrafts'
@@ -63,8 +60,8 @@ function ManageView({
 }: ManageViewProps) {
   const mobileSectionOpen = useMobileLayout() ? undefined : true
   const [paymentGuideStatus, setPaymentGuideStatus] = useState<'idle' | 'saved'>('idle')
-  const treasurerModeLabel = treasurerParticipant ? '분리' : '통합'
-  const treasurerModeCaption = treasurerParticipant ? `${treasurerParticipant.nickname} 담당` : '모임장이 총무도 함께 담당'
+  const [resettingMemberId, setResettingMemberId] = useState<string | null>(null)
+  const leftParticipants = group.participants.filter((member) => !isActiveParticipant(member))
   const {
     changeCreateDraft,
     changeOwnerTransferParticipant,
@@ -110,17 +107,6 @@ function ManageView({
 
   return (
     <div className="screen-stack management-stack">
-      <section className="metric-grid">
-        <Metric icon={<Crown size={19} />} label="권한" value="모임장" caption="방 설정과 멤버 관리" />
-        <Metric icon={<LockKeyhole size={19} />} label="총무" value={treasurerModeLabel} caption={treasurerModeCaption} />
-        <Metric icon={<UsersRound size={19} />} label="멤버" value={`${activeParticipants.length}명`} caption="현재 입장 가능" />
-      </section>
-      <section className="mobile-compact-summary" aria-label="관리 요약">
-        <span>모임장</span>
-        <span>총무 {treasurerModeLabel}</span>
-        <span>멤버 {activeParticipants.length}명</span>
-      </section>
-
       <section className="records-layout management-layout">
         <details className="panel mobile-management-section group-settings-section" open={mobileSectionOpen}>
           <summary>
@@ -358,59 +344,96 @@ function ManageView({
             {createError && <small className="form-error">{createError}</small>}
           </form>
           <div className="member-management-list">
-            {group.participants.map((member) => {
-              const isLeft = !isActiveParticipant(member)
+            {activeParticipants.map((member) => {
+              const isResetting = resettingMemberId === member.id
               return (
-                <article key={member.id} className={isLeft ? 'is-left-member' : undefined}>
-                  <div className="member-management-summary">
-                    <span className="member-management-name">
-                      <i style={{ background: member.color }} aria-hidden="true" />
-                      <strong title={member.nickname}>{member.nickname}</strong>
-                    </span>
-                    <span className="member-management-role-list">
-                      {member.id === selfParticipantId && <small>모임장</small>}
-                      {member.id === treasurerParticipant?.id && <small>총무</small>}
-                      {isLeft && <small>{member.removalType === 'removed' ? '제외됨' : '탈퇴'}</small>}
-                    </span>
+                <article key={member.id} className={isResetting ? 'is-resetting' : undefined}>
+                  <div className="member-management-row-top">
+                    <div className="member-management-summary">
+                      <span className="member-management-name">
+                        <i style={{ background: member.color }} aria-hidden="true" />
+                        <strong title={member.nickname}>{member.nickname}</strong>
+                      </span>
+                      <span className="member-management-role-list">
+                        {member.id === selfParticipantId && <small>모임장</small>}
+                        {member.id === treasurerParticipant?.id && <small>총무</small>}
+                      </span>
+                    </div>
+                    <div className="member-management-actions">
+                      <button
+                        type="button"
+                        className="ghost-action"
+                        aria-expanded={isResetting}
+                        onClick={() => setResettingMemberId(isResetting ? null : member.id)}
+                      >
+                        <KeyRound size={14} />
+                        {isResetting ? '닫기' : '비밀번호 변경'}
+                      </button>
+                      {member.id !== selfParticipantId && (
+                        <button
+                          type="button"
+                          className="ghost-action is-danger"
+                          onClick={() => onRemoveParticipant(member)}
+                        >
+                          <UserMinus size={14} />
+                          강퇴
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  {!isLeft && (
-                    <form className="password-reset-form" onSubmit={(event) => submitPasswordReset(event, member)}>
+                  {isResetting && (
+                    <form
+                      className="password-reset-form inline-reset-form"
+                      onSubmit={async (event) => {
+                        await submitPasswordReset(event, member)
+                      }}
+                    >
                       <input
                         type="password"
                         minLength={4}
-	                        placeholder="새 비밀번호"
-	                        value={passwordDrafts[member.id] ?? ''}
-	                        onChange={(event) => {
-	                          changePasswordDraft(member.id, event.currentTarget.value)
-	                        }}
+                        placeholder="새 비밀번호 (4자 이상)"
+                        value={passwordDrafts[member.id] ?? ''}
+                        onChange={(event) => {
+                          changePasswordDraft(member.id, event.currentTarget.value)
+                        }}
                       />
                       <button
                         type="submit"
                         className="secondary-action"
                         disabled={(passwordDrafts[member.id]?.trim().length ?? 0) < 4 || resetStatus[member.id] === 'saving'}
                       >
-                        <KeyRound size={15} />
-                        초기화
+                        저장
                       </button>
                       {resetStatus[member.id] === 'saved' && <small>변경됨</small>}
                       {resetStatus[member.id] === 'error' && <small className="form-error">4자 이상 입력</small>}
                     </form>
                   )}
-                  <div className="member-management-actions">
-                    <button
-                      type="button"
-                      className="danger-action text-danger-action"
-                      disabled={member.id === selfParticipantId || isLeft}
-                      onClick={() => onRemoveParticipant(member)}
-                    >
-                      <UserMinus size={15} />
-                      강퇴
-                    </button>
-                  </div>
                 </article>
               )
             })}
           </div>
+          {leftParticipants.length > 0 && (
+            <details className="left-members-details">
+              <summary>제외·탈퇴 멤버 {leftParticipants.length}명</summary>
+              <div className="member-management-list left-members-list">
+                {leftParticipants.map((member) => (
+                  <article key={member.id} className="is-left-member">
+                    <div className="member-management-row-top">
+                      <div className="member-management-summary">
+                        <span className="member-management-name">
+                          <i style={{ background: member.color }} aria-hidden="true" />
+                          <strong title={member.nickname}>{member.nickname}</strong>
+                        </span>
+                        <span className="member-management-role-list">
+                          <small>{member.removalType === 'removed' ? '제외됨' : '탈퇴'}</small>
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </details>
+          )}
         </details>
       </section>
     </div>
