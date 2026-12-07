@@ -8,7 +8,7 @@ changes production state and needs explicit approval.
 | Item | Value |
 | --- | --- |
 | Public URL | `https://wnm.jmlab.dev/` |
-| Origin | `http://192.168.1.208:3033/` (host `k6-app`) |
+| Origin | `http://192.168.1.81:3033/` (host `k6-app`) |
 | Web container | `we-never-meet` (`-p 3033:5173`, `--read-only`, `--restart unless-stopped`) |
 | Backup container | `we-never-meet-backup` (`node scripts/backup-scheduler.mjs`) |
 | Image | `gitea.jmlab.dev/sjm9829/we-never-meet:<git-sha>` (deployed by digest) |
@@ -17,14 +17,14 @@ changes production state and needs explicit approval.
 | Backups | `/srv/wtr/we-never-meet/data/backups/` (daily 18:30 UTC, newest 30) |
 | In-container env | `PORT=5173`, `HOST=0.0.0.0`, `WNM_DB_PATH=/var/lib/we-never-meet/we-never-meet.sqlite`, `WNM_BACKUP_DIR=/var/lib/we-never-meet/backups` |
 
-Access: `ssh -i ~/.ssh/k6_runtime_ed25519 sjm9829@192.168.1.208`.
+Access: `ssh -i ~/.ssh/k6_runtime_ed25519 sjm9829@192.168.1.81`.
 
 ## Health (read-only)
 
 ```bash
 curl -fsS https://wnm.jmlab.dev/healthz          # {"ok":true,"dataReady":true}
-curl -fsS http://192.168.1.208:3033/healthz      # same body, X-Served-By: we-never-meet-api
-curl -fsSI http://192.168.1.208:3033/ | head -1  # 200 and <title>We Never Meet</title>
+curl -fsS http://192.168.1.81:3033/healthz      # same body, X-Served-By: we-never-meet-api
+curl -fsSI http://192.168.1.81:3033/ | head -1  # 200 and <title>We Never Meet</title>
 ```
 
 `/healthz` returns `dataReady:false` when the DB file or a required table is missing
@@ -103,7 +103,7 @@ docker stop we-never-meet we-never-meet-backup
 docker rename we-never-meet we-never-meet.broken || true      # only if a rollback container exists
 docker rename we-never-meet-rollback we-never-meet || true
 docker start we-never-meet we-never-meet-backup
-curl -fsS http://192.168.1.208:3033/healthz
+curl -fsS http://192.168.1.81:3033/healthz
 ```
 
 `/srv/wtr/we-never-meet/deploy-backups/pre-<sha>.sqlite` and `/srv/wtr/we-never-meet/candidates/<sha>`

@@ -282,8 +282,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          health="$(curl -fsS http://192.168.1.208:3033/healthz)"
+          health="$(curl -fsS http://192.168.1.81:3033/healthz)"
           printf '%s' "${health}" | grep -q '"ok":true'
           printf '%s' "${health}" | grep -q '"dataReady":true'
-          curl -fsS http://192.168.1.208:3033/ | grep -q '<title>We Never Meet</title>'
+          curl -fsS http://192.168.1.81:3033/ | grep -q '<title>We Never Meet</title>'
           echo "We Never Meet WTR health check passed."
