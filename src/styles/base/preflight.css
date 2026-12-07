@@ -15,7 +15,7 @@
   width: min(920px, 100%);
   padding: 28px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: #fff;
 }
 
@@ -38,9 +38,9 @@
 
 .form-error {
   margin: 10px 0 0;
-  color: #9b3f21;
+  color: var(--danger);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .link-grid,
@@ -66,14 +66,14 @@
   min-width: 0;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fbfcfa;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
 }
 
 .link-card span {
   color: var(--muted);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .link-card code {
@@ -105,7 +105,7 @@ a.primary-action {
   justify-content: center;
   gap: 7px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: #fff;
   color: var(--ink);
 }
@@ -129,7 +129,7 @@ a.primary-action {
   gap: 8px;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .home-create-panel .home-create-form {
@@ -152,7 +152,7 @@ a.primary-action {
 }
 
 .home-app .identity-card > span {
-  background: #cbd6d1;
+  background: var(--accent-tint);
 }
 
 .home-note {
@@ -160,8 +160,8 @@ a.primary-action {
   margin-top: 16px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fbfcfa;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
   color: var(--muted);
   line-height: 1.55;
 }

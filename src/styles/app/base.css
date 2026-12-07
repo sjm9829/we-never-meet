@@ -1,31 +1,29 @@
 /* === Product polish pass: sharper app chrome, denser calendar, clearer hierarchy === */
 
 .app-shell {
-  background:
-    linear-gradient(180deg, #fbfcfe 0, var(--surface) 420px),
-    var(--surface);
+  background: var(--surface);
 }
 
 .app-shell:not(.home-app) .sidebar {
   position: relative;
   z-index: 1000;
   overflow: visible;
-  border-bottom: 1px solid #dbe4ee;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
 }
 
 .app-shell:not(.home-app) .brand-mark {
-  background: #0f1f2e;
+  background: var(--accent);
   color: #fff;
+  border-radius: 10px;
 }
 
 .app-shell:not(.home-app) .brand-name {
-  color: #4f6074;
+  color: var(--ink-secondary);
 }
 
 .app-shell:not(.home-app) .header-identity {
-  border-color: #d8e3ef;
+  border-color: var(--line);
   background: #fff;
 }
 
@@ -36,30 +34,35 @@
 }
 
 .switch-room-action,
-.view-tabs .nav-button.active,
 .view-menu.active summary {
-  border-color: #0f1f2e;
-  background: #0f1f2e;
+  border-color: var(--accent);
+  background: var(--accent);
   color: #fff;
 }
 
+.view-tabs .nav-button.active {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
 .view-tabs {
-  border-color: #dbe4ee;
-  box-shadow: 0 14px 34px rgba(16, 34, 53, 0.08);
+  border-color: var(--line);
 }
 
 .view-tabs .nav-button + .nav-button {
-  border-left-color: #dbe4ee;
+  border-left-color: var(--line);
 }
 
 .view-tabs .nav-button.active::after,
 .view-menu.active summary::after {
-  background: #60a5fa;
+  background: var(--accent);
 }
 
 .sync-pill {
-  background: #fff4db;
-  color: #9a5f00;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .sync-pill.synced {
@@ -70,7 +73,7 @@
 .header-home-action,
 .header-tools .link-menu summary,
 .header-tools .profile-menu summary {
-  border-color: #d8e3ef;
+  border-color: var(--line);
   background: #fff;
 }
 
@@ -83,75 +86,74 @@
   position: sticky;
   top: 0;
   min-height: 100svh;
-  background: #0f1f2e;
-  border-right: 0;
-  color: #fff;
-  box-shadow: 18px 0 42px rgba(15, 31, 46, 0.08);
+  background: var(--card);
+  border-right: 1px solid var(--line);
+  color: var(--ink);
 }
 
 .home-app .brand {
   padding-bottom: 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .home-app .brand-mark {
-  background: #fff;
-  color: #0f1f2e;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 10px;
 }
 
 .home-app .eyebrow,
 .home-app .brand-name,
 .home-app .identity-card small {
-  color: rgba(255, 255, 255, 0.64);
+  color: var(--muted);
 }
 
 .home-app .brand h1,
 .home-app .identity-card strong {
-  color: #fff;
+  color: var(--ink);
 }
 
 .home-app .identity-card,
 .home-app .link-panel {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--line);
+  background: var(--surface-subtle);
   box-shadow: none;
 }
 
 .home-app .identity-card > span {
-  background: #8ad7ff;
-  box-shadow: 0 0 0 4px rgba(138, 215, 255, 0.14);
+  background: var(--accent-tint);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .home-app .section-title {
-  color: #dbeafe;
+  color: var(--muted);
 }
 
 .home-app .section-title h2 {
-  color: #fff;
+  color: var(--ink);
 }
 
 .home-app .home-create-form label,
 .home-app .owner-login-panel summary {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--muted);
 }
 
 .home-app input {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.94);
+  border-color: var(--line);
+  background: var(--card);
 }
 
 .home-app .primary-action,
 .home-app .secondary-action {
   border-color: transparent;
-  background: #60a5fa;
-  color: #081624;
-  font-weight: 950;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
 }
 
 .home-app .owner-login-panel .secondary-action {
-  background: rgba(255, 255, 255, 0.92);
-  color: #17202a;
+  background: var(--card);
+  color: var(--ink);
 }
 
 .workspace {
@@ -163,15 +165,15 @@
 }
 
 .topbar h2 {
-  color: #111827;
+  color: var(--ink);
   font-size: clamp(28px, 3vw, 42px);
   letter-spacing: 0;
 }
 
 .panel {
-  border-color: #dfe7f0;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 18px 44px rgba(16, 34, 53, 0.08);
+  border-color: var(--line);
+  background: var(--card);
+  box-shadow: var(--shadow-xs);
 }
 
 .schedule-layout {
@@ -189,15 +191,15 @@
   gap: 0;
   align-items: stretch;
   padding: 8px 10px;
-  border: 1px solid #dfe7f0;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 14px 32px rgba(16, 34, 53, 0.06);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow-xs);
 }
 
 .schedule-workspace .metric {
   border: 0;
-  border-right: 1px solid #e6edf5;
+  border-right: 1px solid var(--line-soft);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -206,7 +208,7 @@
 
 .schedule-workspace .metric.is-primary {
   border: 0;
-  border-right: 1px solid #e6edf5;
+  border-right: 1px solid var(--line-soft);
   background: transparent;
   box-shadow: none;
 }
@@ -218,16 +220,16 @@
 .schedule-workspace .metric-icon {
   width: 32px;
   height: 32px;
-  background: #f4f7fb;
-  border: 1px solid #dfe7f0;
-  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   color: var(--muted);
 }
 
 .schedule-workspace .metric.is-primary .metric-icon {
   background: transparent;
   color: var(--muted);
-  border-color: #dbe7ff;
+  border-color: var(--accent-tint);
 }
 
 .schedule-workspace .metric strong {
@@ -237,12 +239,12 @@
 
 .schedule-workspace .metric span {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .schedule-workspace .metric small {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .schedule-workspace .calendar-panel .panel-header {
@@ -251,14 +253,14 @@
 
 .calendar-panel .panel-header {
   padding: 16px 18px;
-  background: linear-gradient(180deg, #ffffff 0, #f9fbfd 100%);
+  background: var(--card);
 }
 
 .calendar-panel .month-navigator {
   grid-template-columns: 38px minmax(150px, auto) 38px;
   gap: 4px;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
 }
 
@@ -270,23 +272,23 @@
 }
 
 .calendar-panel .month-step {
-  color: #344256;
+  color: var(--ink-secondary);
   transition:
     background-color 120ms ease,
     color 120ms ease;
 }
 
 .calendar-panel .month-step:hover {
-  background: #e8eef6;
-  color: #111827;
+  background: var(--surface-soft);
+  color: var(--ink);
 }
 
 .calendar-panel .month-step:active {
-  background: #dde6f0;
+  background: var(--surface-soft);
 }
 
 .calendar-panel .month-label {
-  color: #111827;
+  color: var(--ink);
 }
 
 .best-date-summary {
@@ -296,7 +298,7 @@
 
 .best-date-summary p {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -307,8 +309,8 @@
 .best-date-list button {
   min-height: 32px;
   padding: 0 10px;
-  border: 1px solid #dfe7f0;
-  background: #f8fafc;
+  border: 1px solid var(--line);
+  background: var(--surface-subtle);
   box-shadow: none;
 }
 
@@ -319,8 +321,8 @@
 }
 
 .best-date-list button em {
-  background: #eaf1ff;
-  color: #1d4ed8;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
 }
 
 .best-date-list button:hover {
@@ -330,7 +332,7 @@
 
 .best-date-list button.is-top {
   border-color: var(--accent);
-  background: #2563eb;
+  background: var(--accent);
   color: #fff;
   box-shadow: none;
 }
@@ -345,49 +347,48 @@
 }
 
 .calendar-weekdays span {
-  color: #728195;
+  color: var(--muted);
   font-size: 12px;
   letter-spacing: 0;
 }
 
 .calendar-day {
-  border-color: #e5ebf2;
-  background: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  border-color: var(--line-soft);
+  background: var(--card);
 }
 
 .calendar-day:hover {
-  border-color: #b8cdfa;
-  background: #fbfdff;
+  border-color: var(--accent-tint);
+  background: var(--surface-subtle);
 }
 
 .calendar-day.selected {
-  border-color: #7aa7ff;
-  background: #edf5ff;
-  box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.12);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .calendar-day.outside-month {
-  border-color: #e1e7ee;
-  background: #eef2f6;
-  color: #94a3b8;
+  border-color: var(--line-soft);
+  background: var(--surface-soft);
+  color: var(--muted);
 }
 
 .calendar-day span {
-  color: #546476;
+  color: var(--ink-secondary);
 }
 
 .date-note {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 3px 7px;
 }
 
 .holiday-note {
-  background: #fff1f1;
+  background: var(--danger-soft);
 }
 
 .special-note {
-  background: #edf5ff;
+  background: var(--accent-tint);
+  color: var(--accent-strong);
 }
 
 .meetup-note {
@@ -397,17 +398,17 @@
 
 .calendar-names b,
 .calendar-names em {
-  background: #eef4ff;
+  background: var(--accent-soft);
 }
 
 .calendar-day.is-top-recommendation {
-  border-color: #9fbaff;
-  background: linear-gradient(180deg, #edf5ff 0%, #ffffff 82%);
+  border-color: var(--accent-tint);
+  background: var(--accent-soft);
   box-shadow: none;
 }
 
 .calendar-day.is-top-recommendation:hover {
-  background: #e7f0ff;
+  background: var(--accent-soft);
   box-shadow: none;
 }
 
@@ -421,15 +422,15 @@
 
 .calendar-day.is-top-recommendation::after,
 .calendar-day.is-top-recommendation > strong {
-  background: #2563eb;
+  background: var(--accent);
   color: #fff;
 }
 
 .participant-list article {
-  border-color: #e1e7ee;
-  background: #f8fafc;
+  border-color: var(--line-soft);
+  background: var(--surface-subtle);
 }
 
 .monthly-note-list h4 {
-  color: #526173;
+  color: var(--ink-secondary);
 }

@@ -61,11 +61,11 @@
     gap: 7px;
     padding: 0 10px;
     border: 1px solid var(--line);
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     background: #fff;
     color: var(--ink);
     font-size: 13px;
-    font-weight: 900;
+    font-weight: 700;
     list-style: none;
     cursor: pointer;
   }
@@ -75,9 +75,9 @@
   }
 
   .ledger-entry-collapsible[open] > summary {
-    border-color: #9bb9a8;
-    background: #eef5ef;
-    color: #224c3b;
+    border-color: var(--line-strong);
+    background: var(--success-soft);
+    color: var(--success);
   }
 
   .due-entry-collapsible .ledger-form.dues,
@@ -85,8 +85,8 @@
   .record-entry-collapsible .ledger-record-form {
     padding: 10px;
     border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #fbfcfa;
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
   }
 
   .due-entry-collapsible .ledger-form.dues,
@@ -107,7 +107,7 @@
     padding-left: 2px;
     color: var(--muted);
     font-size: 11px;
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1;
   }
 
@@ -260,7 +260,7 @@
     overflow: hidden;
     color: var(--muted);
     font-size: 12px;
-    font-weight: 900;
+    font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -413,9 +413,9 @@
     align-items: center;
     gap: 5px;
     padding: 7px;
-    border: 1px solid #dce8e1;
-    border-radius: 8px;
-    background: #f8fbf9;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
   }
 
   .due-target-form label input {

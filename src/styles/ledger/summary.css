@@ -16,7 +16,7 @@
   gap: 8px;
   color: var(--ink);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .checkbox-control input {
@@ -72,7 +72,7 @@
 .entry-row small {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.25;
 }
 
@@ -82,14 +82,14 @@
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid #cbd8d0;
-  border-radius: 8px;
-  background: #f8fbf8;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
 }
 
 .payment-guide-panel.is-empty {
   grid-template-columns: minmax(0, 1fr);
-  background: #fbfcfa;
+  background: var(--surface-subtle);
 }
 
 .payment-guide-heading {
@@ -101,7 +101,7 @@
 
 .payment-guide-heading svg {
   flex: 0 0 auto;
-  color: #2f6d52;
+  color: var(--success);
 }
 
 .payment-guide-heading div {
@@ -113,7 +113,7 @@
 .payment-guide-heading strong {
   color: var(--ink);
   font-size: 15px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .payment-guide-heading span,
@@ -121,7 +121,7 @@
 .payment-guide-panel small {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.4;
 }
 
@@ -142,7 +142,7 @@
 .payment-guide-details dt {
   color: var(--muted);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .payment-guide-details dd {
@@ -151,7 +151,7 @@
   overflow-wrap: anywhere;
   color: var(--ink);
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .payment-guide-panel p {
@@ -167,7 +167,7 @@
 
 .payment-guide-panel small {
   grid-column: 1 / -1;
-  color: #2f7c57;
+  color: var(--success);
 }
 
 .member-dues-summary {
@@ -175,9 +175,9 @@
   gap: 10px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--card);
-  box-shadow: 0 10px 20px rgba(35, 70, 55, 0.05);
+  box-shadow: var(--shadow-xs);
 }
 
 .member-dues-summary-header {
@@ -200,13 +200,13 @@
 
 .member-dues-summary-header strong {
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .member-dues-summary-header span {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -228,30 +228,30 @@
   justify-content: center;
   gap: 6px;
   padding: 0 10px;
-  border: 1px solid #d5e3db;
-  border-radius: 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   background: #fff;
-  color: #31534a;
+  color: var(--ink-secondary);
   font: inherit;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .member-dues-header-action:hover {
-  border-color: #adc8b9;
-  background: #f2f7f4;
+  border-color: var(--line-strong);
+  background: var(--surface-subtle);
 }
 
 .member-dues-header-action.target {
-  background: #f8fbf9;
-  color: #4f665e;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
 }
 
 .member-dues-header-action.target:hover {
-  background: #eef5f1;
-  color: #294d40;
+  background: var(--surface-soft);
+  color: var(--success);
 }
 
 .member-dues-summary-list {
@@ -266,13 +266,13 @@
   gap: 8px;
   padding: 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 
 .member-dues-summary article.has-unpaid {
-  border-color: #efd8c9;
-  background: #fbf3eb;
+  border-color: var(--warning);
+  background: var(--warning-soft);
 }
 
 .member-dues-summary-name {
@@ -286,7 +286,7 @@
   flex: 0 0 auto;
   width: 9px;
   height: 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .member-dues-summary-name strong {
@@ -294,7 +294,7 @@
   overflow: hidden;
   color: var(--ink);
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -319,7 +319,7 @@
 .member-dues-summary dt {
   color: var(--muted);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .member-dues-summary dd {
@@ -327,7 +327,7 @@
   margin: 0;
   color: var(--ink);
   font-size: clamp(11px, 0.92vw, 13px);
-  font-weight: 950;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -337,13 +337,13 @@
 }
 
 .member-dues-summary-unpaid dd {
-  color: #9b3f21;
+  color: var(--danger);
 }
 
 .member-dues-summary article > small {
   color: var(--muted);
   font-size: 10px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .member-due-detail-dialog {
@@ -356,9 +356,9 @@
   gap: 12px;
   padding: 18px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: #fff;
-  box-shadow: 0 24px 72px rgba(32, 50, 46, 0.22);
+  box-shadow: var(--shadow-popover);
 }
 
 .due-target-dialog {
@@ -369,9 +369,9 @@
   overflow: auto;
   padding: 18px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: #fff;
-  box-shadow: 0 24px 72px rgba(32, 50, 46, 0.22);
+  box-shadow: var(--shadow-popover);
 }
 
 .member-due-detail-header {
@@ -401,7 +401,7 @@
   overflow: hidden;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -420,8 +420,8 @@
 .member-due-table-scroll {
   min-height: 0;
   overflow: auto;
-  border: 1px solid #d9e4de;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   background: #fff;
 }
 
@@ -437,7 +437,7 @@
 .member-due-table td {
   min-width: 124px;
   padding: 8px 10px;
-  border: 1px solid #d9e4de;
+  border: 1px solid var(--line);
   text-align: right;
   white-space: nowrap;
 }
@@ -451,9 +451,9 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #d9dfe2;
-  color: #18221f;
-  font-weight: 950;
+  background: var(--surface-soft);
+  color: var(--ink-secondary);
+  font-weight: 700;
   text-align: center;
 }
 
@@ -462,9 +462,9 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  background: #e5eaec;
-  color: #18221f;
-  font-weight: 950;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-weight: 700;
   text-align: center;
 }
 
@@ -477,9 +477,9 @@
 .member-due-table tr.is-year-total td,
 .member-due-table tfoot th,
 .member-due-table tfoot td {
-  background: #fff200;
-  color: #111;
-  font-weight: 950;
+  background: var(--warning-soft);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .member-due-empty {
@@ -487,7 +487,7 @@
   padding: 22px;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 700;
   text-align: center;
 }
 
@@ -503,7 +503,7 @@
   gap: 6px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .due-target-form label span {
