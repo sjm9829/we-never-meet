@@ -90,8 +90,7 @@
   gap: 8px;
 }
 
-.app-shell:not(.home-app) .header-tools .link-menu summary,
-.app-shell:not(.home-app) .header-tools .profile-menu summary {
+.app-shell:not(.home-app) .header-tools .link-menu summary {
   min-height: 34px;
   padding: 0 10px;
   border-color: var(--line);
@@ -104,6 +103,18 @@
 .app-shell:not(.home-app) .header-tools .profile-menu summary {
   width: auto;
   min-width: 0;
+  min-height: 34px;
+  padding: 0 10px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 120ms ease;
+}
+
+.app-shell:not(.home-app) .header-tools .profile-menu summary:hover {
+  background: var(--surface-soft);
 }
 
 .app-shell:not(.home-app) .profile-menu summary .profile-menu-color {
@@ -173,13 +184,6 @@
   color: var(--ink);
 }
 
-.home-topbar .eyebrow {
-  margin: 2px 0 0;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--muted);
-}
-
 .home-main-grid {
   width: min(100%, 1120px);
   margin: 0 auto;
@@ -201,18 +205,10 @@
 }
 
 .home-card-head h2 {
-  margin: 0;
+  margin: 0 0 16px;
   font-size: 18px;
   font-weight: 700;
   color: var(--ink);
-}
-
-.home-card-head p {
-  margin: 6px 0 18px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
-  word-break: keep-all;
 }
 
 .home-landing .home-create-form {
@@ -298,19 +294,16 @@
   font-weight: 700;
 }
 
-.home-calendar-header > div > span {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
 .home-selected-bar {
-  margin-top: 14px;
-  padding-top: 14px;
+  margin-top: 0;
+  padding: 14px 18px 18px;
   border-top: 1px solid var(--line-soft);
   display: grid;
   gap: 10px;
+}
+
+.home-selected-bar .monthly-note-list {
+  padding: 0;
 }
 
 .home-selected-summary {
@@ -368,33 +361,29 @@
 }
 
 .calendar-day:hover {
-  background: var(--surface-subtle);
-}
-
-.calendar-day.is-outside {
-  background: var(--surface);
-}
-
-.calendar-day.is-selected {
-  background: var(--surface-subtle);
   border-color: var(--line-soft);
+  background: var(--surface-subtle);
+}
+
+.calendar-day.selected,
+.calendar-day.selected:hover {
+  border-color: var(--line-soft);
+  background: var(--accent-soft);
   box-shadow: none;
 }
 
 .calendar-day.is-top-recommendation,
-.calendar-day.is-selected.is-top-recommendation {
+.calendar-day.selected.is-top-recommendation {
   background: var(--accent-soft);
   border-color: var(--line-soft);
   box-shadow: none;
 }
 
-.availability-calendar .calendar-day.is-today,
 .availability-calendar .calendar-day.today {
   border-color: var(--line-soft);
   box-shadow: none;
 }
 
-.availability-calendar .calendar-day.is-today > strong,
 .availability-calendar .calendar-day.today > strong {
   display: inline-grid;
   place-items: center;
@@ -408,10 +397,9 @@
   color: #fff;
 }
 
-.calendar-day.is-selected > strong,
+.calendar-day.selected > strong,
 .calendar-day.is-top-recommendation > strong {
   background: transparent;
-  color: var(--ink);
   min-width: auto;
   height: auto;
   padding: 0;
@@ -422,8 +410,8 @@
   color: var(--accent-strong);
 }
 
-.calendar-day.is-today.is-selected > strong,
-.calendar-day.is-today.is-top-recommendation > strong {
+.calendar-day.today.selected > strong,
+.calendar-day.today.is-top-recommendation > strong {
   display: inline-grid;
   place-items: center;
   min-width: 24px;
@@ -434,7 +422,7 @@
   color: #fff;
 }
 
-.calendar-day.is-selected::after,
+.calendar-day.selected::after,
 .calendar-day.is-top-recommendation::after {
   width: auto;
   height: auto;
@@ -638,15 +626,14 @@
 }
 
 .member-dues-summary-list article {
-  border: 1px solid var(--line-soft);
+  border: 0;
   border-radius: 10px;
   background: var(--surface-subtle);
   padding: 12px 14px;
 }
 
 .member-dues-summary-list article.has-unpaid {
-  border-color: rgba(176, 54, 40, 0.28);
-  background: var(--danger-soft);
+  background: var(--surface-subtle);
 }
 
 .ledger-compact-tools {
@@ -660,7 +647,55 @@
   width: auto;
   min-height: 34px;
   padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
   font-size: 13px;
+}
+
+.ledger-compact-tools .tool-chip:hover {
+  border-color: transparent;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.ledger-compact-tools .tool-chip.active {
+  border: 0;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.ledger-compact-tools .tool-chip.active span {
+  color: var(--muted);
+}
+
+.member-dues-header-action {
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+}
+
+.member-dues-header-action:hover {
+  border-color: transparent;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.member-dues-header-action.target {
+  border: 0;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+}
+
+.member-dues-header-action.target:hover {
+  background: var(--surface-soft);
+  color: var(--ink-secondary);
+}
+
+.payment-guide-panel {
+  border: 0;
 }
 
 /* 6. Manage view: flat member list, inline password reset, collapsed left members, unified danger zone */
@@ -1025,4 +1060,226 @@
   min-height: 42px;
   margin-top: 2px;
   border-radius: 8px;
+}
+
+/* === Pass 3: remove remaining pills, mute noisy colors, align landing & flatten toolbars === */
+
+/* 1. Landing alignment & muted calendar selection borders */
+.home-card-head h2 {
+  margin-bottom: 14px;
+}
+
+.calendar-panel .panel-header.home-calendar-header .month-navigator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendar-panel .panel-header.home-calendar-header .month-navigator > * {
+  margin: 0;
+  align-self: center;
+}
+
+.home-selected-bar {
+  padding: 14px 16px 4px;
+}
+
+.home-selected-bar .monthly-date-notes {
+  margin: 4px 0 0;
+  padding: 0;
+  border-top: 0;
+}
+
+.home-selected-chips span {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.availability-calendar .calendar-day.is-selected,
+.availability-calendar .calendar-day.selected {
+  border-color: var(--line-soft);
+  border-right: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+.calendar-weekdays .saturday {
+  color: var(--muted);
+}
+
+/* 2. Flat text monthly date notes (no full-width pink/green blocks) */
+.monthly-note-list {
+  gap: 2px;
+}
+
+.home-selected-bar .monthly-note-list {
+  margin-top: 4px;
+  padding: 0;
+  border-top: 0;
+}
+
+.monthly-note-list .monthly-note,
+.monthly-note-list .monthly-note.holiday,
+.monthly-note-list .monthly-note.special,
+.monthly-note-list .monthly-note.meetup {
+  padding: 5px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.monthly-note-list .monthly-note span {
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.monthly-note-list .monthly-note.holiday span {
+  color: var(--danger);
+}
+
+.monthly-note-list .monthly-note strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* 3. Remove remaining 999px pills across chrome, calendar, ledger, manage, mobile */
+.app-shell:not(.home-app) .header-tools .profile-menu summary {
+  border-radius: 8px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.app-shell:not(.home-app) .header-tools .profile-menu summary:hover,
+.app-shell:not(.home-app) .header-tools .profile-menu[open] summary {
+  background: var(--surface-soft);
+}
+
+.sync-pill,
+.sync-pill.synced,
+.sync-pill.loading,
+.sync-pill.syncing,
+.sync-pill.error {
+  min-height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  gap: 5px;
+}
+
+.sync-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--warning);
+  flex: 0 0 auto;
+}
+
+.sync-pill.synced::before {
+  background: var(--accent);
+}
+
+.sync-pill.error {
+  color: var(--danger);
+}
+
+.sync-pill.error::before {
+  background: var(--danger);
+}
+
+.ledger-role-pill,
+.ledger-role-pill.readonly {
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--ink-secondary);
+  padding: 2px 7px;
+  min-height: 22px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ledger-role-pill::before {
+  display: none;
+}
+
+.date-note,
+.date-note.holiday,
+.date-note.special,
+.date-note.meetup,
+.mobile-note-badge,
+.mobile-note-badge.special,
+.mobile-note-badge.meetup {
+  border: 0;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-weight: 500;
+}
+
+.date-note.holiday {
+  background: transparent;
+  color: var(--danger);
+  padding: 0;
+}
+
+.date-note.special,
+.date-note.meetup,
+.mobile-note-badge.special,
+.mobile-note-badge.meetup {
+  background: var(--surface-soft);
+  color: var(--ink-secondary);
+}
+
+.income-kind-badge,
+.split-member-chip,
+.member-management-role-list small {
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.mobile-primary-nav button,
+.mobile-primary-nav button.active {
+  border-radius: 8px;
+}
+
+/* 4. Flatten member dues tiles & borderless secondary toolbars */
+.member-dues-summary-list article,
+.member-dues-summary-list article.has-unpaid {
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+
+.ledger-compact-tools .tool-chip,
+.member-dues-header-action {
+  border: 0;
+  border-radius: 7px;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+}
+
+.ledger-compact-tools .tool-chip:hover,
+.member-dues-header-action:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.ledger-compact-tools .tool-chip.active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
 }

@@ -39,7 +39,6 @@ function HomeScreen({
           <div className="brand">
             <div>
               <h1>We Never Meet</h1>
-              <p className="eyebrow">링크 하나로 일정 맞추고 회비까지 정리하는 모임 공간</p>
             </div>
           </div>
         </div>
@@ -50,7 +49,6 @@ function HomeScreen({
           <section className="panel home-create-card">
             <div className="home-card-head">
               <h2>새 모임 만들기</h2>
-              <p>모임 이름과 닉네임만 입력하면 바로 공유 링크가 만들어집니다.</p>
             </div>
             <form className="home-create-form" onSubmit={onCreateGroup}>
               <label>
@@ -125,7 +123,6 @@ function HomeScreen({
             <div className="panel-header home-calendar-header">
               <div>
                 <h3>가능한 날짜 미리 찍어두기</h3>
-                <span>선택한 날짜는 모임을 만들 때 자동으로 반영됩니다.</span>
               </div>
               <MonthNavigator month={draft.month} onChangeMonth={onChangeMonth} onMoveMonth={onMoveMonth} />
             </div>
@@ -161,7 +158,7 @@ function HomeScreen({
                   <span>없음</span>
                 ) : (
                   <div className="home-selected-chips">
-                    {draft.availability.map((date) => (
+                    {[...draft.availability].sort().map((date) => (
                       <span key={date}>{date}</span>
                     ))}
                   </div>
